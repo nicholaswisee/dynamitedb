@@ -1,0 +1,37 @@
+{
+  "gradle.log": {
+    "command": [
+      "./gradlew",
+      "--offline",
+      "--no-daemon",
+      "--console=plain",
+      "lint",
+      "build"
+    ],
+    "status": 0,
+    "seconds": 41.866,
+    "output_bytes": 3892,
+    "output_sha256": "a93617a974c45bbf96ec7549af3dd98017d714a19f570c29a55523819feb318a",
+    "log": "gradle.log"
+  },
+  "unittest.log": {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "scripts",
+      "-p",
+      "test_*.py"
+    ],
+    "status": 0,
+    "seconds": 0.586,
+    "output_bytes": 109,
+    "output_sha256": "1beb6979e23b42c68b25206dc47bfdbf86d457e5f03bd3b71fa3aa4abf91fbcb",
+    "log": "unittest.log"
+  },
+  "probe": {
+    "status": 0
+  }
+}

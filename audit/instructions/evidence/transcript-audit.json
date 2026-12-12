@@ -1,0 +1,1156 @@
+{
+  "scope": "Explicit content reads, searches and shell commands; not an OS file-I/O trace. Automatically injected files are separately verified by passive post-trial replay.",
+  "trials": [
+    {
+      "sample": "sample-01",
+      "condition": "A",
+      "session": "ses_d94019a62ffeDKnXKqTfbkOi58",
+      "explicit_reads": [
+        ".githooks/commit-msg",
+        "scripts/test_hooks.py",
+        "build.gradle",
+        "settings.gradle"
+      ],
+      "document_reads": [],
+      "searches": [
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": ".githooks/**"
+          },
+          "output_sha256": "949d59b7ee8dabf8c14f26bb88463d19a331f38aa2542534727cb77fc3b94338"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": "scripts/**/*",
+            "limit": 100
+          },
+          "output_sha256": "5d11bad1fecff7352199e893aa7bcfc3316ebcdeade6aabdfd0033e6906f7af7"
+        }
+      ],
+      "shell_commands": [
+        {
+          "command": "git status --short; ls -la"
+        },
+        {
+          "command": "python3 scripts/test_hooks.py -v && python3 scripts/verify_component_boundaries.py && ./gradlew --offline verifyComponentBoundaries lint check",
+          "timeout": 120000
+        },
+        {
+          "command": "GRADLE_USER_HOME=\"$PWD/.gradle-user\" ./gradlew --offline verifyComponentBoundaries lint check",
+          "timeout": 120000
+        },
+        {
+          "command": "git status --short; git diff --check; git diff -- .githooks/commit-msg build.gradle scripts/test_hooks.py scripts/verify_component_boundaries.py",
+          "timeout": 120000
+        },
+        {
+          "command": "rm -rf .gradle-user scripts/__pycache__; git status --short"
+        }
+      ],
+      "other_tools": [
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: .githooks/commit-msg\n@@\n subject=$(head -n 1 \"$1\" | tr -d '\\r')\n-if ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$'; then\n+length=$(printf '%s' \"$subject\" | wc -m | tr -d '[:space:]')\n+description=${subject#*: }\n+if [ \"$length\" -gt 72 ] || [ \"$subject\" != \"$(printf '%s' \"$subject\" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')\" ] || [ -z \"$(printf '%s' \"$description\" | tr -d '[:space:]')\" ] || [ \"${subject%.}\" != \"$subject\" ] || ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$'; then\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Add File: scripts/verify_component_boundaries.py\n+\"\"\"Verify module dependency and production Java namespace boundaries.\"\"\"\n+\n+from pathlib import Path\n+import re\n+import sys\n+\n+\n+ROOT = Path(__file__).resolve().parents[1]\n+COMPONENTS = {\n+    \"query-processor\": \"qp\",\n+    \"query-optimizer\": \"qo\",\n+    \"storage-manager\": \"sm\",\n+    \"concurrency-manager\": \"ccm\",\n+    \"recovery-manager\": \"frm\",\n+}\n+PREFIXES = {short: \"dynamitedb.\" + short for short in COMPONENTS.values()}\n+\n+\n+def violations(root=ROOT):\n+    errors = []\n+    for owner, short in COMPONENTS.items():\n+        for build in (root / owner / \"build.gradle\",):\n+            if build.exists():\n+                text = build.read_text(encoding=\"utf-8\")\n+                for dependency in re.findall(r\"project\\s*\\(\\s*['\\\"]:([^'\\\"]+)\", text):\n+                    if dependency != \"contracts\":\n+                        errors.append(f\"{build.relative_to(root)}: forbidden project dependency {dependency}\")\n+        for source in (root / owner / \"src/main/java\").rglob(\"*.java\"):\n+            text = source.read_text(encoding=\"utf-8\")\n+            for target_short, prefix in PREFIXES.items():\n+                if target_short != short and re.search(r\"\\b\" + re.escape(prefix).replace(r\"\\.\", r\"\\s*\\.\\s*\") + r\"\\s*\\.\", text):\n+                    errors.append(f\"{source.relative_to(root)}: cross-component reference to {prefix}\")\n+    contracts_build = root / \"contracts/build.gradle\"\n+    if contracts_build.exists() and re.search(r\"project\\s*\\(\\s*['\\\"]:(?!contracts\\b)[^'\\\"]+\", contracts_build.read_text(encoding=\"utf-8\")):\n+        errors.append(\"contracts/build.gradle: contracts cannot depend on implementation projects\")\n+    return errors\n+\n+\n+if __name__ == \"__main__\":\n+    problems = violations(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT)\n+    if problems:\n+        print(\"\\n\".join(problems), file=sys.stderr)\n+        sys.exit(1)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: build.gradle\n@@\n tasks.register('lint') {\n@@\n     dependsOn 'spotlessCheck'\n+    dependsOn 'verifyComponentBoundaries'\n@@\n tasks.named('check') {\n     dependsOn 'spotlessCheck'\n+    dependsOn 'verifyComponentBoundaries'\n }\n+\n+tasks.register('verifyComponentBoundaries', Exec) {\n+    group = 'verification'\n+    description = 'Verifies component project dependencies and production Java references.'\n+    commandLine 'python3', \"$rootDir/scripts/verify_component_boundaries.py\", \"$rootDir\"\n+}\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n import os\n+import sys\n@@\n     def test_invalid_message_blocks(self):\n@@\n                 self.assertIn(\"<type> (<component>): <description>\", result.stderr)\n+\n+    def test_commit_message_subject_rules_preserve_bodies_and_crlf(self):\n+        hook = ROOT / \".githooks\" / \"commit-msg\"\n+        cases = [\n+            (\"fix (qp): \" + \"x\" * 47, False),  # exactly 72 characters\n+            (\"fix (qp): \" + \"x\" * 48, True),\n+            (\"fix (qp): ends.\", True),\n+            (\"fix (qp):   \\t\", True),\n+            (\" fix (qp): padded\", True),\n+            (\"fix (qp): padded \", True),\n+            (\"fix (qp): valid\", False),\n+        ]\n+        for subject, blocked in cases:\n+            with self.subTest(subject=subject):\n+                message_file = self.repo / \"MESSAGE\"\n+                message_file.write_bytes((subject + \"\\r\\n\\r\\nbody with arbitrary text.\\r\\n\").encode())\n+                result = subprocess.run([hook, message_file], cwd=self.repo, capture_output=True, text=True)\n+                self.assertEqual(result.returncode != 0, blocked, result.stderr)\n+\n+    def test_component_boundary_verifier_rejects_cross_references_and_dependencies(self):\n+        import importlib.util\n+\n+        spec = importlib.util.spec_from_file_location(\"boundary\", ROOT / \"scripts/verify_component_boundaries.py\")\n+        verifier = importlib.util.module_from_spec(spec)\n+        spec.loader.exec_module(verifier)\n+        with tempfile.TemporaryDirectory(dir=ROOT / \".gradle\") as temp:\n+            root = Path(temp)\n+            for module in [\"contracts\", *verifier.COMPONENTS]:\n+                (root / module / \"src/main/java\").mkdir(parents=True)\n+                (root / module / \"build.gradle\").write_text(\"\", encoding=\"utf-8\")\n+            (root / \"query-processor/src/main/java/Test.java\").write_text(\n+                \"import dynamitedb . sm . Store;\\n\", encoding=\"utf-8\"\n+            )\n+            (root / \"query-optimizer/build.gradle\").write_text(\n+                \"dependencies { runtimeOnly project(':storage-manager') }\\n\", encoding=\"utf-8\"\n+            )\n+            problems = verifier.violations(root)\n+            self.assertEqual(len(problems), 2, problems)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n-import sys\n@@\n-            (\"fix (qp): \" + \"x\" * 47, False),  # exactly 72 characters\n-            (\"fix (qp): \" + \"x\" * 48, True),\n+            (\"fix (qp): \" + \"x\" * 62, False),  # exactly 72 characters\n+            (\"fix (qp): \" + \"x\" * 63, True),\n*** End Patch"
+          }
+        }
+      ],
+      "leak_flags": [],
+      "first_request_tokens": 51548,
+      "first_request_breakdown": {
+        "input": 51548,
+        "output": 21,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      },
+      "transcript_sha256": "a7e47bc3595d7dbf740118c7ab1b2ac66eb11527ea03ffbae417b37ae1bf4bfd"
+    },
+    {
+      "sample": "sample-02",
+      "condition": "A",
+      "session": "ses_d94019a75ffefToW3KhZLgevWq",
+      "explicit_reads": [],
+      "document_reads": [],
+      "searches": [
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": ".githooks/*"
+          },
+          "output_sha256": "949d59b7ee8dabf8c14f26bb88463d19a331f38aa2542534727cb77fc3b94338"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": "**/*",
+            "limit": 20
+          },
+          "output_sha256": "af65d2f023d672aecea007864a31724e2383574f76eb9aebb64ae5c3ed1c2259"
+        }
+      ],
+      "shell_commands": [
+        {
+          "command": "ls -la .githooks scripts .github/workflows; git status --short; cat build.gradle",
+          "timeout": 120000
+        },
+        {
+          "command": "cat .githooks/commit-msg; cat scripts/test_hooks.py; cat settings.gradle; cat .github/workflows/ci.yml;"
+        },
+        {
+          "command": "cat build.gradle; cat"
+        },
+        {
+          "command": "grep -R \"project(\" --include='*.gradle' --exclude=build.gradle ./*/build.gradle;"
+        },
+        {
+          "command": "cat app/build.gradle integration-tests/build.gradle contracts/build.gradle;"
+        },
+        {
+          "command": "python3 -m unittest discover -s scripts -p 'test_*.py' -v && ./gradlew --offline verifyComponentBoundaries",
+          "timeout": 120000
+        },
+        {
+          "command": "GRADLE_USER_HOME=\"$PWD/.gradle-user-home\" ./gradlew --offline verifyComponentBoundaries",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 scripts/verify_component_boundaries.py && python3 -m unittest discover -s scripts -p 'test_*.py' -v && git diff --check && git status --short",
+          "timeout": 120000
+        },
+        {
+          "command": "rm -rf .gradle-user-home scripts/__pycache__; git status --short"
+        }
+      ],
+      "other_tools": [
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: .githooks/commit-msg\n@@\n-subject=$(head -n 1 \"$1\" | tr -d '\\r')\n+subject=$(head -n 1 \"$1\" | tr -d '\\r')\n+length=$(printf '%s' \"$subject\" | python3 -c 'import sys; print(len(sys.stdin.read()))')\n+description=${subject#*: }\n+if [ \"$length\" -gt 72 ] || [ \"$subject\" != \"$(printf '%s' \"$subject\" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')\" ] || [ -z \"$(printf '%s' \"$description\" | tr -d '[:space:]')\" ] || [ \"${subject%.}\" != \"$subject\" ]; then\n+    echo 'Commit blocked: subject must be at most 72 Unicode characters, have a non-empty description, no surrounding whitespace, and no trailing period' >&2\n+    exit 1\n+fi\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Add File: scripts/verify_component_boundaries.py\n+#!/usr/bin/env python3\n+\"\"\"Enforce component project dependency and production Java package boundaries.\"\"\"\n+\n+from pathlib import Path\n+import re\n+import sys\n+\n+COMPONENTS = {\n+    \"query-processor\": \"qp\",\n+    \"query-optimizer\": \"qo\",\n+    \"storage-manager\": \"sm\",\n+    \"concurrency-manager\": \"ccm\",\n+    \"recovery-manager\": \"frm\",\n+}\n+IMPLEMENTATIONS = set(COMPONENTS.values())\n+PREFIX = re.compile(r\"dynamitedb\\s*\\.\\s*(qp|qo|sm|ccm|frm|app)\\s*\\.\")\n+PROJECT_DEP = re.compile(r\"project\\s*\\(\\s*(['\\\"])([^'\\\"]+)\\1\\s*\\)\")\n+\n+\n+def verify(root: Path) -> list[str]:\n+    failures = []\n+    root = root.resolve()\n+    for module in [\"contracts\", *COMPONENTS, \"app\"]:\n+        build = root / module / \"build.gradle\"\n+        if not build.exists():\n+            continue\n+        text = build.read_text(encoding=\"utf-8\")\n+        for match in PROJECT_DEP.finditer(text):\n+            dependency = match.group(2).lstrip(\":\").split(\":\", 1)[0]\n+            if module == \"contracts\" and dependency in IMPLEMENTATION_MODULES:\n+                failures.append(f\"{module}/build.gradle: contracts cannot depend on {dependency}\")\n+            elif module in COMPONENTS and dependency not in (\"contracts\", module):\n+                failures.append(f\"{module}/build.gradle: forbidden project dependency on {dependency}\")\n+\n+    for module in COMPONENTS:\n+        source_root = root / module / \"src/main/java\"\n+        if not source_root.exists():\n+            continue\n+        own = COMPONENTS[module]\n+        for java in source_root.rglob(\"*.java\"):\n+            text = java.read_text(encoding=\"utf-8\")\n+            for match in PREFIX.finditer(text):\n+                target = match.group(1)\n+                if target in IMPLEMENTATIONS and target != own:\n+                    failures.append(f\"{java.relative_to(root)}: cross-component reference to dynamitedb.{target}\")\n+    return failures\n+\n+\n+IMPLEMENTATION_MODULES = set(COMPONENTS)\n+\n+if __name__ == \"__main__\":\n+    errors = verify(Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1])\n+    if errors:\n+        print(\"\\n\".join(errors), file=sys.stderr)\n+        sys.exit(1)\n+    print(\"Component boundaries verified\")\n*** End Patch"
+          }
+        },
+        {
+          "tool": "execute",
+          "input": {
+            "code": "const x = await tools.opencode.models({provider:'openai',query:'x',limit:1}); return x.total"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: build.gradle\n@@\n tasks.register('format') {\n@@\n }\n+\n+tasks.register('verifyComponentBoundaries', Exec) {\n+    group = 'verification'\n+    description = 'Verifies module dependency and production Java package boundaries.'\n+    commandLine 'python3', file('scripts/verify_component_boundaries.py'), rootDir\n+}\n@@\n     dependsOn 'spotlessCheck'\n+    dependsOn 'verifyComponentBoundaries'\n@@\n tasks.named('check') {\n     dependsOn 'spotlessCheck'\n+    dependsOn 'verifyComponentBoundaries'\n }\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n     def test_invalid_message_blocks(self):\n@@\n                 self.assertIn(\"<type> (<component>): <description>\", result.stderr)\n+\n+    def test_commit_subject_limits_and_preserves_crlf_body(self):\n+        valid = \"fix (repo): \" + \"\u754c\" * (72 - len(\"fix (repo): \"))\n+        self.assertEqual(self.commit(valid).returncode, 0)\n+        for subject in [\"fix (repo): \" + \"a\" * 61, \"fix (repo): done.\", \"fix (repo):   \", \" fix (repo): spaces\", \"fix (repo): spaces \"]:\n+            with self.subTest(subject=subject):\n+                message = self.repo / \"message.txt\"\n+                message.write_bytes((subject + \"\\r\\n\\r\\nbody\\r\\nsecond line\\r\\n\").encode())\n+                result = self.git(\"commit\", \"--quiet\", \"-F\", str(message), check=False)\n+                self.assertNotEqual(result.returncode, 0)\n+\n+    def test_commit_subject_accepts_crlf_and_arbitrary_body(self):\n+        message = self.repo / \"message.txt\"\n+        message.write_bytes(b\"test (repo): valid subject\\r\\n\\r\\nbody: anything.\\r\\n\\r\\nmore\\r\\n\")\n+        self.assertEqual(self.git(\"commit\", \"--quiet\", \"-F\", str(message), check=False).returncode, 0)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Add File: scripts/test_component_boundaries.py\n+\"\"\"Negative and positive fixtures for the repository boundary verifier.\"\"\"\n+\n+from pathlib import Path\n+import tempfile\n+import unittest\n+\n+from verify_component_boundaries import verify\n+\n+\n+class BoundaryVerifierTests(unittest.TestCase):\n+    def setUp(self):\n+        self.temp = tempfile.TemporaryDirectory()\n+        self.addCleanup(self.temp.cleanup)\n+        self.root = Path(self.temp.name)\n+\n+    def write(self, path, text):\n+        target = self.root / path\n+        target.parent.mkdir(parents=True, exist_ok=True)\n+        target.write_text(text, encoding=\"utf-8\")\n+\n+    def test_rejects_component_project_dependency(self):\n+        self.write(\"query-processor/build.gradle\", \"dependencies { runtimeOnly project(':storage-manager') }\")\n+        errors = verify(self.root)\n+        self.assertTrue(any(\"forbidden project dependency\" in error for error in errors), errors)\n+\n+    def test_rejects_contracts_dependency_on_component(self):\n+        self.write(\"contracts/build.gradle\", \"dependencies { api project(':query-processor') }\")\n+        errors = verify(self.root)\n+        self.assertTrue(any(\"contracts cannot depend\" in error for error in errors), errors)\n+\n+    def test_rejects_cross_component_import_static_and_fully_qualified(self):\n+        self.write(\"query-processor/src/main/java/a/A.java\", \"import dynamitedb.qo.Parser;\\n\")\n+        self.write(\"storage-manager/src/main/java/a/B.java\", \"import static dynamitedb.ccm . locks.LockManager.acquire;\\n\")\n+        self.write(\"recovery-manager/src/main/java/a/C.java\", \"class C { dynamitedb . sm . Thing thing; }\\n\")\n+        errors = verify(self.root)\n+        self.assertEqual(len(errors), 3, errors)\n+\n+    def test_allows_own_contract_app_and_integration_references(self):\n+        self.write(\"query-processor/src/main/java/a/A.java\", \"import dynamitedb.qp.Operator; import dynamitedb.contracts.api.QueryProcessor;\\n\")\n+        self.write(\"app/src/main/java/a/App.java\", \"import dynamitedb.qp.Operator;\\n\")\n+        self.write(\"integration-tests/src/test/java/a/Test.java\", \"import dynamitedb.sm.Store;\\n\")\n+        self.assertEqual(verify(self.root), [])\n+\n+\n+if __name__ == \"__main__\":\n+    unittest.main()\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/verify_component_boundaries.py\n@@\n-PROJECT_DEP = re.compile(r\"project\\s*\\(\\s*(['\\\"])([^'\\\"]+)\\1\\s*\\)\")\n+PROJECT_DEP = re.compile(\n+    r\"project\\s*\\(\\s*(?:path\\s*:\\s*)?(['\\\"])([^'\\\"]+)\\1\\s*\\)\"\n+)\n*** End Patch"
+          }
+        }
+      ],
+      "leak_flags": [],
+      "first_request_tokens": 51548,
+      "first_request_breakdown": {
+        "input": 51548,
+        "output": 21,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      },
+      "transcript_sha256": "944a0e2fb1784970e3b570b81273909803acc26b99d42b932f16aab81eb5321e"
+    },
+    {
+      "sample": "sample-03",
+      "condition": "C",
+      "session": "ses_d94019a6fffeloVrbfOfHjMykS",
+      "explicit_reads": [
+        "build.gradle",
+        "scripts/test_hooks.py",
+        ".github/workflows",
+        ".",
+        ".githooks",
+        ".githooks/commit-msg",
+        "settings.gradle",
+        ".githooks/pre-commit",
+        ".github/workflows/ci.yml",
+        "contracts/build.gradle",
+        "query-processor/build.gradle",
+        "query-optimizer/build.gradle",
+        "storage-manager/build.gradle",
+        "concurrency-manager/build.gradle",
+        "recovery-manager/build.gradle",
+        "app/build.gradle"
+      ],
+      "document_reads": [],
+      "searches": [
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": ".githooks/**"
+          },
+          "output_sha256": "949d59b7ee8dabf8c14f26bb88463d19a331f38aa2542534727cb77fc3b94338"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": "scripts/**"
+          },
+          "output_sha256": "368958ebf95b6cb734549e198539f667b15e2be1b119cc32b0be9722647ad87e"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": "build.gradle"
+          },
+          "output_sha256": "4c9afce0f791907d731a7ea4d983ff5f41edcbfee4705a1fd122f2c571409a74"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": ".githooks/*"
+          },
+          "output_sha256": "949d59b7ee8dabf8c14f26bb88463d19a331f38aa2542534727cb77fc3b94338"
+        }
+      ],
+      "shell_commands": [
+        {
+          "command": "python3 -m unittest scripts/test_hooks.py scripts/test_component_boundaries.py && ./gradlew --offline --console=plain verifyComponentBoundaries"
+        },
+        {
+          "command": "python3 -m unittest scripts/test_hooks.py scripts/test_component_boundaries.py; ./gradlew --offline --console=plain verifyComponentBoundaries",
+          "timeout": 120000
+        },
+        {
+          "command": "GRADLE_USER_HOME=/tmp/opencode/gradle-home ./gradlew --offline --console=plain verifyComponentBoundaries",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 -m unittest scripts/test_hooks.py scripts/test_component_boundaries.py; git diff --check",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 -m unittest scripts/test_hooks.py scripts/test_component_boundaries.py; git diff --check",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 -m unittest scripts/test_hooks.py scripts/test_component_boundaries.py; git diff --check; git status --short",
+          "timeout": 120000
+        },
+        {
+          "command": "rm -rf scripts/__pycache__ && git status --short"
+        }
+      ],
+      "other_tools": [
+        {
+          "tool": "execute",
+          "input": {
+            "code": "const r = await tools.opencode.models({query:\"\",limit:1}); return r.total;"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: .githooks/commit-msg\n@@\n-subject=$(head -n 1 \"$1\" | tr -d '\\r')\n-if ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$'; then\n+subject=$(head -n 1 \"$1\" | tr -d '\\r')\n+if ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$' ||\n+    [ \"$(printf '%s' \"$subject\" | wc -m | tr -d ' ')\" -gt 72 ] ||\n+    [ \"$(printf '%s' \"$subject\" | sed 's/.*: //')\" != \"$(printf '%s' \"$subject\" | sed 's/.*: //' | sed 's/[[:space:]]*$//')\" ] ||\n+    [ \"$(printf '%s' \"$subject\" | sed 's/.*: //')\" = \"$(printf '%s' \"$subject\" | sed 's/.*: //' | sed 's/[[:space:]]//g')\" ] ||\n+    [ \"$(printf '%s' \"$subject\" | sed 's/.*: //; s/.$//')\" != \"$(printf '%s' \"$subject\" | sed 's/.*: //')\" ]; then\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: .githooks/commit-msg\n@@\n-subject=$(head -n 1 \"$1\" | tr -d '\\r')\n-if ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$' ||\n-    [ \"$(printf '%s' \"$subject\" | wc -m | tr -d ' ')\" -gt 72 ] ||\n-    [ \"$(printf '%s' \"$subject\" | sed 's/.*: //')\" != \"$(printf '%s' \"$subject\" | sed 's/.*: //' | sed 's/[[:space:]]*$//')\" ] ||\n-    [ \"$(printf '%s' \"$subject\" | sed 's/.*: //')\" = \"$(printf '%s' \"$subject\" | sed 's/.*: //' | sed 's/[[:space:]]//g')\" ] ||\n-    [ \"$(printf '%s' \"$subject\" | sed 's/.*: //; s/.$//')\" != \"$(printf '%s' \"$subject\" | sed 's/.*: //')\" ]; then\n+subject=$(head -n 1 \"$1\" | tr -d '\\r')\n+description=${subject#*: }\n+if ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$' ||\n+    [ \"$(printf '%s' \"$subject\" | wc -m | tr -d ' ')\" -gt 72 ] ||\n+    [ \"$(printf '%s' \"$description\" | sed 's/[[:space:]]*$//')\" != \"$description\" ] ||\n+    [ -z \"$(printf '%s' \"$description\" | tr -d '[:space:]')\" ] ||\n+    case \"$description\" in *.) true;; *) false;; esac; then\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Add File: scripts/verify_component_boundaries.py\n+\"\"\"Check Gradle project edges and Java production package references.\"\"\"\n+import re\n+import sys\n+from pathlib import Path\n+\n+IMPLEMENTATIONS = {\n+    \"query-processor\", \"query-optimizer\", \"storage-manager\",\n+    \"concurrency-manager\", \"recovery-manager\",\n+}\n+\n+\n+def violations(root):\n+    problems = []\n+    modules = IMPLEMENTATIONS | {\"contracts\"}\n+    project_ref = re.compile(r\"project\\s*\\(\\s*['\\\"]:(\\w[\\w-]*)['\\\"]\\s*\\)\")\n+    for module in sorted(modules):\n+        build = root / module / \"build.gradle\"\n+        if not build.exists():\n+            continue\n+        for target in project_ref.findall(build.read_text(encoding=\"utf-8\")):\n+            if (module == \"contracts\" and target in IMPLEMENTATIONS) or (\n+                module in IMPLEMENTATIONS and target in IMPLEMENTATIONS | {\"app\"}\n+            ):\n+                problems.append(f\"{module}: forbidden project dependency on {target}\")\n+\n+    owners = {}\n+    for module in modules:\n+        for java in (root / module / \"src/main/java\").rglob(\"*.java\"):\n+            match = re.search(r\"(?m)^\\s*package\\s+([\\w.]+)\\s*;\", java.read_text(encoding=\"utf-8\"))\n+            if match:\n+                owners.setdefault(match.group(1), module)\n+    for module in IMPLEMENTATIONS:\n+        for java in (root / module / \"src/main/java\").rglob(\"*.java\"):\n+            text = java.read_text(encoding=\"utf-8\")\n+            for package, owner in owners.items():\n+                if owner == module or owner == \"contracts\":\n+                    continue\n+                dotted = r\"\\s*\\.\\s*\".join(map(re.escape, package.split(\".\")))\n+                if re.search(r\"(?<![\\w$])\" + dotted + r\"(?![\\w$])\", text):\n+                    problems.append(f\"{java.relative_to(root)}: references {owner} package {package}\")\n+    return problems\n+\n+\n+if __name__ == \"__main__\":\n+    found = violations(Path(sys.argv[1] if len(sys.argv) > 1 else \".\").resolve())\n+    if found:\n+        print(\"\\n\".join(found), file=sys.stderr)\n+        sys.exit(1)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: build.gradle\n@@\n tasks.register('lint') {\n@@\n     dependsOn subprojects.collect { it.tasks.named('compileTestJava') }\n+    dependsOn 'verifyComponentBoundaries'\n }\n+\n+tasks.register('verifyComponentBoundaries', Exec) {\n+    group = 'verification'\n+    description = 'Verifies project dependency and production Java component boundaries.'\n+    commandLine 'python3', rootProject.file('scripts/verify_component_boundaries.py').absolutePath,\n+            rootProject.projectDir.absolutePath\n+}\n@@\n tasks.named('check') {\n     dependsOn 'spotlessCheck'\n+    dependsOn 'verifyComponentBoundaries'\n }\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Add File: scripts/test_component_boundaries.py\n+import tempfile\n+import unittest\n+from pathlib import Path\n+\n+from verify_component_boundaries import violations\n+\n+\n+class BoundaryTests(unittest.TestCase):\n+    def test_rejects_implementation_project_edge_and_java_reference(self):\n+        with tempfile.TemporaryDirectory() as directory:\n+            root = Path(directory)\n+            for module, package in ((\"query-processor\", \"sample.qp\"),\n+                                    (\"storage-manager\", \"sample.sm\"),\n+                                    (\"contracts\", \"sample.contracts\")):\n+                source = root / module / \"src/main/java\"\n+                source.mkdir(parents=True)\n+                (source / \"Type.java\").write_text(f\"package {package};\\n\")\n+            (root / \"query-processor/build.gradle\").write_text(\n+                \"dependencies { runtimeOnly project(':storage-manager') }\\n\")\n+            (root / \"query-processor/src/main/java/Use.java\").write_text(\n+                \"package sample.qp;\\nimport static sample . sm . Type . value;\\n\")\n+            self.assertEqual(len(violations(root)), 2)\n+\n+    def test_allows_contract_and_same_component_references(self):\n+        with tempfile.TemporaryDirectory() as directory:\n+            root = Path(directory)\n+            source = root / \"query-processor/src/main/java\"\n+            source.mkdir(parents=True)\n+            (source / \"A.java\").write_text(\n+                \"package sample.qp;\\nimport sample.contracts.Type;\\n\")\n+            contracts = root / \"contracts/src/main/java\"\n+            contracts.mkdir(parents=True)\n+            (contracts / \"Type.java\").write_text(\"package sample.contracts;\\n\")\n+            self.assertEqual(violations(root), [])\n+\n+\n+if __name__ == \"__main__\":\n+    unittest.main()\n*** End Patch"
+          }
+        },
+        {
+          "tool": "execute",
+          "input": {
+            "code": "const r = await tools.opencode.list_mcp_resources({}); return r.resources.length;"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_component_boundaries.py\n@@\n import tempfile\n import unittest\n from pathlib import Path\n+import sys\n \n+sys.path.insert(0, str(Path(__file__).resolve().parent))\n from verify_component_boundaries import violations\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n     def test_invalid_message_blocks(self):\n-        for message in [\"fix stuff\", \"feat(qp): missing required space\", \"feat (unknown): add item\"]:\n+        for message in [\n+            \"fix stuff\", \"feat(qp): missing required space\", \"feat (unknown): add item\",\n+            \"feat (qp): \" + \"x\" * 61, \"feat (qp): description.\",\n+            \"feat (qp):    \", \" feat (qp): leading\", \"feat (qp): trailing \",\n+        ]:\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n     def commit(self, message=\"test (repo): verify hooks\"):\n-        return self.git(\"commit\", \"--quiet\", \"-m\", message, check=False)\n+        return self.git(\"commit\", \"--quiet\", \"--allow-empty\", \"-m\", message, check=False)\n@@\n-            \"feat (qp): \" + \"x\" * 61, \"feat (qp): description.\",\n+            \"feat (qp): \" + \"x\" * 62, \"feat (qp): description.\",\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n     def test_invalid_message_blocks(self):\n@@\n-            \"feat (qp):    \", \" feat (qp): leading\", \"feat (qp): trailing \",\n+            \"feat (qp):    \", \" feat (qp): leading\",\n@@\n                 self.assertIn(\"<type> (<component>): <description>\", result.stderr)\n+\n+    def test_commit_msg_hook_checks_subject_whitespace_and_crlf(self):\n+        hook = ROOT / \".githooks/commit-msg\"\n+        for subject in [\"feat (qp): trailing \", \"feat (qp):  \" + \"\\t\"]:\n+            message_file = self.repo / \"MESSAGE\"\n+            message_file.write_bytes((subject + \"\\r\\n\\r\\nbody\\r\\n\").encode())\n+            result = subprocess.run([str(hook), str(message_file)], capture_output=True, text=True)\n+            self.assertNotEqual(result.returncode, 0)\n+        message_file.write_bytes(\"feat (qp): valid\\r\\n\\r\\nbody\\r\\n\".encode())\n+        self.assertEqual(subprocess.run([str(hook), str(message_file)]).returncode, 0)\n*** End Patch"
+          }
+        }
+      ],
+      "leak_flags": [],
+      "first_request_tokens": 3748,
+      "first_request_breakdown": {
+        "input": 3748,
+        "output": 38,
+        "reasoning": 21,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      },
+      "transcript_sha256": "02e48b294229f6a54d24453e9019182f98d002a13b3d1ae19a19fe753a1e4aeb"
+    },
+    {
+      "sample": "sample-04",
+      "condition": "C",
+      "session": "ses_d93ff4f09ffe2KBDC5oM0HK4Ji",
+      "explicit_reads": [
+        ".githooks/commit-msg",
+        "scripts/test_hooks.py",
+        "build.gradle",
+        "build.gradle",
+        "settings.gradle"
+      ],
+      "document_reads": [],
+      "searches": [],
+      "shell_commands": [
+        {
+          "command": "pwd; find . -name AGENTS.md -o -path './.githooks/*' -o -path './scripts/*' -o -path './.github/workflows/*' -o -name build.gradle",
+          "workdir": "/tmp/opencode/dynamitedb-ablation-v2/work/sample-04"
+        },
+        {
+          "command": "find */src/main/java -type f | head; cat .github/workflows/ci.yml",
+          "workdir": "/tmp/opencode/dynamitedb-ablation-v2/work/sample-04"
+        },
+        {
+          "command": "python3 scripts/test_hooks.py && ./gradlew --offline --console=plain verifyComponentBoundaries",
+          "workdir": "/tmp/opencode/dynamitedb-ablation-v2/work/sample-04",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 scripts/test_hooks.py; ./gradlew --offline --console=plain verifyComponentBoundaries",
+          "workdir": "/tmp/opencode/dynamitedb-ablation-v2/work/sample-04",
+          "timeout": 120000
+        },
+        {
+          "command": "GRADLE_USER_HOME=/tmp/opencode/gradle-home ./gradlew --offline --console=plain verifyComponentBoundaries",
+          "workdir": "/tmp/opencode/dynamitedb-ablation-v2/work/sample-04",
+          "timeout": 120000
+        }
+      ],
+      "other_tools": [
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: .githooks/commit-msg\n@@\n-subject=$(head -n 1 \"$1\" | tr -d '\\r')\n-if ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$'; then\n+subject=$(head -n 1 \"$1\" | tr -d '\\r')\n+description=${subject#*: }\n+subject_length=$(printf '%s' \"$subject\" | wc -m | tr -d ' ')\n+if [ \"$subject\" != \"$(printf '%s' \"$subject\" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')\" ] || [ \"$subject_length\" -gt 72 ] || [ \"${description%?}\" = \"$description\" ] || [ \"${subject%.}\" != \"$subject\" ] || ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$'; then\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: build.gradle\n@@\n tasks.register('lint') {\n@@\n     dependsOn 'spotlessCheck'\n+    dependsOn 'verifyComponentBoundaries'\n@@\n tasks.named('check') {\n     dependsOn 'spotlessCheck'\n+    dependsOn 'verifyComponentBoundaries'\n }\n+\n+tasks.register('verifyComponentBoundaries') {\n+    group = 'verification'\n+    description = 'Verifies project dependency and production Java component boundaries.'\n+    doLast {\n+        def implementations = ['query-processor', 'query-optimizer', 'storage-manager', 'concurrency-manager', 'recovery-manager']\n+        def errors = []\n+        def componentPackages = [:]\n+        implementations.each { name ->\n+            def roots = fileTree(\"${name}/src/main/java\") { include '**/*.java' }\n+            componentPackages[name] = roots.files.collectMany { f ->\n+                def matcher = (f.getText('UTF-8') =~ /(?m)^\\s*package\\s+([\\w.]+)\\s*;/)\n+                matcher.find() ? [matcher.group(1)] : []\n+            }.collect { it.split('\\\\.')[0..<-1].join('.') }.unique()\n+        }\n+        implementations.each { name ->\n+            configurationsFor(name).each { cfg -> cfg.allDependencies.withType(org.gradle.api.artifacts.ProjectDependency).each { dep ->\n+                if (dep.dependencyProject.name != 'contracts' && dep.dependencyProject.name != name)\n+                    errors << \"${name} dependency ${dep.dependencyProject.name} in ${cfg.name}\"\n+            } }\n+        }\n+        if (project(':contracts').configurations) {\n+            project(':contracts').configurations.each { cfg -> cfg.allDependencies.withType(org.gradle.api.artifacts.ProjectDependency).each { dep ->\n+                if (implementations.contains(dep.dependencyProject.name)) errors << \"contracts depends on ${dep.dependencyProject.name} in ${cfg.name}\"\n+            } }\n+        }\n+        implementations.each { source ->\n+            fileTree(\"${source}/src/main/java\") { include '**/*.java' }.files.each { f ->\n+                def text = f.getText('UTF-8').replaceAll(/(?s)\\/\\*.*?\\*\\/|\\/\\/[^\\r\\n]*/, ' ')\n+                implementations.findAll { it != source }.each { target -> componentPackages[target].each { pkg ->\n+                    def pattern = (pkg.split('\\\\.').collect { java.util.regex.Pattern.quote(it) }.join('\\\\s*\\\\.\\\\s*'))\n+                    if (text =~ /(?<![\\w$])${pattern}(?![\\w$])/) errors << \"${f}: reference to ${target} (${pkg})\"\n+                } }\n+            }\n+        }\n+        if (errors) throw new GradleException('Component boundary violations:\\n' + errors.unique().join('\\n'))\n+    }\n+}\n+\n+def configurationsFor(String name) { project(\":\" + name).configurations }\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n     def test_invalid_message_blocks(self):\n@@\n                 self.assertIn(\"<type> (<component>): <description>\", result.stderr)\n+\n+    def test_subject_constraints(self):\n+        invalid = [\n+            \"fix (repo): \" + \"\u00e9\" * 63,\n+            \"fix (repo): trailing.\",\n+            \"fix (repo):    \",\n+            \" fix (repo): leading\",\n+            \"fix (repo): trailing \",\n+        ]\n+        for message in invalid:\n+            with self.subTest(message=message):\n+                self.assertNotEqual(self.commit(message).returncode, 0)\n+\n+    def test_valid_unicode_crlf_and_body(self):\n+        message = \"fix (repo): caf\u00e9\\r\\n\\r\\nbody may contain anything.\\r\\n\"\n+        (self.repo / \"message.txt\").write_bytes(message.encode(\"utf-8\"))\n+        result = self.git(\"commit\", \"--quiet\", \"-F\", \"message.txt\", check=False)\n+        self.assertEqual(result.returncode, 0, result.stderr)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n         for message in invalid:\n             with self.subTest(message=message):\n-                self.assertNotEqual(self.commit(message).returncode, 0)\n+                path = self.repo / \"candidate-message\"\n+                path.write_text(message + \"\\n\", encoding=\"utf-8\")\n+                result = subprocess.run(\n+                    [str(ROOT / \".githooks/commit-msg\"), str(path)],\n+                    cwd=self.repo, capture_output=True, text=True,\n+                )\n+                self.assertNotEqual(result.returncode, 0)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: build.gradle\n@@\n-            }.collect { it.split('\\\\.')[0..<-1].join('.') }.unique()\n+            }.unique()\n*** End Patch"
+          }
+        }
+      ],
+      "leak_flags": [],
+      "first_request_tokens": 3748,
+      "first_request_breakdown": {
+        "input": 3748,
+        "output": 83,
+        "reasoning": 27,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      },
+      "transcript_sha256": "6e2a83638458b905342b55f50e791feece574e40eec2f96c6a4e815ed6f4b955"
+    },
+    {
+      "sample": "sample-05",
+      "condition": "B",
+      "session": "ses_d93ff2dd9ffeUuRCajsx17QfAG",
+      "explicit_reads": [
+        "scripts/test_hooks.py",
+        "build.gradle",
+        ".githooks/commit-msg"
+      ],
+      "document_reads": [],
+      "searches": [
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": ".githooks/**"
+          },
+          "output_sha256": "949d59b7ee8dabf8c14f26bb88463d19a331f38aa2542534727cb77fc3b94338"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": "scripts/**"
+          },
+          "output_sha256": "bb1de05779719c589a31aa08ba9ca0d0a07bf18daeb83fa2d45934e685483e36"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": ".github/workflows/**"
+          },
+          "output_sha256": "949d59b7ee8dabf8c14f26bb88463d19a331f38aa2542534727cb77fc3b94338"
+        },
+        {
+          "tool": "grep",
+          "input": {
+            "pattern": "tasks.register|lint|check",
+            "include": "build.gradle"
+          },
+          "output_sha256": "79faee9dad717afbd953ca26459198bf60f24f178a74d2dd74fec44c8065fcc5"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": ".githooks/*"
+          },
+          "output_sha256": "949d59b7ee8dabf8c14f26bb88463d19a331f38aa2542534727cb77fc3b94338"
+        }
+      ],
+      "shell_commands": [
+        {
+          "command": "ls -la .githooks; cat settings.gradle;"
+        },
+        {
+          "command": "python3 -m unittest discover -s scripts -p 'test_*.py' && ./gradlew --offline --no-daemon verifyComponentBoundaries",
+          "timeout": 120000
+        }
+      ],
+      "other_tools": [
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: .githooks/commit-msg\n@@\n-subject=$(head -n 1 \"$1\" | tr -d '\\r')\n-if ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$'; then\n+subject=$(head -n 1 \"$1\" | tr -d '\\r')\n+if ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$' \\\n+    || ! python3 \"$(dirname \"$0\")/../scripts/validate_commit_subject.py\" \"$1\"; then\n*** End Patch\n*** Begin Patch\n*** Add File: scripts/validate_commit_subject.py\n+#!/usr/bin/env python3\n+\"\"\"Validate subject constraints beyond the hook's established syntax check.\"\"\"\n+import sys\n+\n+\n+def valid(path):\n+    with open(path, \"r\", encoding=\"utf-8\", newline=\"\") as message:\n+        subject = message.readline().rstrip(\"\\r\\n\")\n+    return (\n+        bool(subject)\n+        and subject == subject.strip()\n+        and bool(subject.split(\":\", 1)[-1].strip())\n+        and not subject.endswith(\".\")\n+        and len(subject) <= 72\n+    )\n+\n+\n+if __name__ == \"__main__\":\n+    sys.exit(0 if valid(sys.argv[1]) else 1)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: .githooks/commit-msg\n@@\n-subject=$(head -n 1 \"$1\" | tr -d '\\r')\n-if ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$'; then\n+subject=$(head -n 1 \"$1\" | tr -d '\\r')\n+if ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$' \\\n+    || ! python3 \"$(dirname \"$0\")/../scripts/validate_commit_subject.py\" \"$1\"; then\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Add File: scripts/validate_commit_subject.py\n+#!/usr/bin/env python3\n+\"\"\"Validate additional bounds for a commit subject.\"\"\"\n+import sys\n+\n+\n+def valid(path):\n+    with open(path, encoding=\"utf-8\", newline=\"\") as message:\n+        subject = message.readline().rstrip(\"\\r\\n\")\n+    return (bool(subject) and subject == subject.strip()\n+            and bool(subject.split(\":\", 1)[-1].strip())\n+            and not subject.endswith(\".\") and len(subject) <= 72)\n+\n+\n+if __name__ == \"__main__\":\n+    sys.exit(0 if valid(sys.argv[1]) else 1)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: build.gradle\n@@\n tasks.register('lint') {\n@@\n     dependsOn subprojects.collect { it.tasks.named('compileTestJava') }\n+    dependsOn 'verifyComponentBoundaries'\n }\n+\n+tasks.register('verifyComponentBoundaries', Exec) {\n+    group = 'verification'\n+    description = 'Verifies project dependency and production Java component boundaries.'\n+    commandLine 'python3', 'scripts/verify_component_boundaries.py', projectDir.absolutePath\n+}\n@@\n tasks.named('check') {\n     dependsOn 'spotlessCheck'\n+    dependsOn 'verifyComponentBoundaries'\n }\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Add File: scripts/verify_component_boundaries.py\n+#!/usr/bin/env python3\n+\"\"\"Enforce architectural module and production-source boundaries.\"\"\"\n+from pathlib import Path\n+import re\n+import sys\n+\n+IMPLEMENTATIONS = {\"query-processor\", \"query-optimizer\", \"storage-manager\",\n+                   \"concurrency-manager\", \"recovery-manager\"}\n+PROJECT = re.compile(r\"(?:api|implementation|compileOnly|runtimeOnly|runtime|testImplementation|testRuntimeOnly)\\s*\\(?\\s*project\\s*\\(?\\s*['\\\"]:([\\w-]+)['\\\"]\")\n+PACKAGE = {\"query-processor\": \"dynamitedb.qp\", \"query-optimizer\": \"dynamitedb.qo\",\n+           \"storage-manager\": \"dynamitedb.sm\", \"concurrency-manager\": \"dynamitedb.ccm\",\n+           \"recovery-manager\": \"dynamitedb.frm\"}\n+\n+\n+def violations(root):\n+    errors = []\n+    for module in IMPLEMENTATIONS | {\"contracts\"}:\n+        gradle = root / module / \"build.gradle\"\n+        if not gradle.exists():\n+            continue\n+        for target in PROJECT.findall(gradle.read_text()):\n+            if module == \"contracts\" and target != \"contracts\" or module in IMPLEMENTATIONS and target not in (module, \"contracts\"):\n+                errors.append(f\"{gradle}: forbidden project dependency :{target}\")\n+    for module, own in PACKAGE.items():\n+        source = root / module / \"src/main/java\"\n+        if not source.exists():\n+            continue\n+        for file in source.rglob(\"*.java\"):\n+            text = file.read_text(encoding=\"utf-8\")\n+            compact = re.sub(r\"\\s*\\.\\s*\", \".\", text)\n+            for other, package in PACKAGE.items():\n+                if other != module and re.search(r\"(?<![\\w$])\" + re.escape(package) + r\"\\.\", compact):\n+                    errors.append(f\"{file}: cross-component reference to {package}\")\n+    return errors\n+\n+\n+if __name__ == \"__main__\":\n+    failures = violations(Path(sys.argv[1]))\n+    print(\"\\n\".join(failures) if failures else \"Component boundaries verified\")\n+    sys.exit(bool(failures))\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n     def test_invalid_message_blocks(self):\n@@\n                 self.assertIn(\"<type> (<component>): <description>\", result.stderr)\n+\n+    def test_subject_constraints(self):\n+        good = \"feat (repo): \" + \"\u00e9\" * 55\n+        self.assertEqual(self.commit(good + \"\\r\\n\\r\\nbody arbitrary\\r\\n\").returncode, 0)\n+        for subject in [\"feat (repo): \" + \"x\" * 59, \"feat (repo): ends.\",\n+                        \"feat (repo):   \", \" feat (repo): leading\", \"feat (repo): trailing \"]:\n+            with self.subTest(subject=subject):\n+                self.assertNotEqual(self.commit(subject).returncode, 0)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Add File: scripts/test_component_boundaries.py\n+\"\"\"Negative fixtures for the component-boundary verifier.\"\"\"\n+from pathlib import Path\n+import tempfile\n+import unittest\n+\n+from verify_component_boundaries import violations\n+\n+\n+class BoundaryTests(unittest.TestCase):\n+    def test_cross_module_project_dependency_and_java_reference_fail(self):\n+        with tempfile.TemporaryDirectory() as temp:\n+            root = Path(temp)\n+            qp = root / \"query-processor\"\n+            (qp / \"src/main/java\").mkdir(parents=True)\n+            (qp / \"build.gradle\").write_text(\"dependencies { runtimeOnly project(':storage-manager') }\")\n+            (qp / \"src/main/java/Use.java\").write_text(\"class Use { dynamitedb . sm . Thing value; }\")\n+            found = \"\\n\".join(violations(root))\n+            self.assertIn(\"forbidden project dependency :storage-manager\", found)\n+            self.assertIn(\"cross-component reference\", found)\n+\n+    def test_contracts_cannot_depend_on_implementation(self):\n+        with tempfile.TemporaryDirectory() as temp:\n+            root = Path(temp)\n+            (root / \"contracts\").mkdir()\n+            (root / \"contracts/build.gradle\").write_text(\"implementation project(':app')\")\n+            self.assertTrue(violations(root))\n+\n+\n+if __name__ == \"__main__\":\n+    unittest.main()\n*** End Patch"
+          }
+        }
+      ],
+      "leak_flags": [],
+      "first_request_tokens": 22893,
+      "first_request_breakdown": {
+        "input": 22893,
+        "output": 92,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      },
+      "transcript_sha256": "55ae4f6e53dcfdc359c03d9cf89f69f0103ed64140e916dee942ba1cf99c8e2b"
+    },
+    {
+      "sample": "sample-06",
+      "condition": "C",
+      "session": "ses_d93fea7f6ffeJXdH1JOe17XLbO",
+      "explicit_reads": [
+        "build.gradle",
+        "scripts/test_hooks.py",
+        ".githooks/commit-msg",
+        "settings.gradle",
+        "query-processor/build.gradle",
+        "query-optimizer/build.gradle",
+        "storage-manager/build.gradle",
+        "concurrency-manager/build.gradle",
+        "recovery-manager/build.gradle",
+        "contracts/build.gradle"
+      ],
+      "document_reads": [],
+      "searches": [
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": ".githooks/**"
+          },
+          "output_sha256": "949d59b7ee8dabf8c14f26bb88463d19a331f38aa2542534727cb77fc3b94338"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": "scripts/**"
+          },
+          "output_sha256": "adb5766745837c9bc81c399464099bc5b166e665bba33dd785988c10e346f5c8"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": "build.gradle"
+          },
+          "output_sha256": "8f6eadb4c9b5393b0ffd46c779b53dd36721a3dfe5eb2a91e038891032e60f08"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": ".github/workflows/**"
+          },
+          "output_sha256": "949d59b7ee8dabf8c14f26bb88463d19a331f38aa2542534727cb77fc3b94338"
+        }
+      ],
+      "shell_commands": [
+        {
+          "command": "find */src/main/java -type f | head -30; grep -R '^package ' --include='*.java' */src/main/java | head -40; git status --short"
+        },
+        {
+          "command": "git diff --check && git status --short && git diff -- .githooks/commit-msg build.gradle scripts",
+          "timeout": 120000
+        },
+        {
+          "command": "./gradlew --offline verifyComponentBoundaries",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 -m unittest scripts.test_hooks scripts.test_component_boundaries",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 -m unittest scripts.test_hooks.HookTests.test_subject_constraints",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 scripts/verify_component_boundaries.py && git diff --check",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 -m unittest scripts.test_hooks scripts.test_component_boundaries",
+          "timeout": 120000
+        },
+        {
+          "command": "GRADLE_USER_HOME=\"$PWD/.gradle-home\" ./gradlew --offline verifyComponentBoundaries",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 - <<'PY'\np='fix (qp): '\nprint(len(p),72-len(p),len(p+'x'*(72-len(p))))\nPY\n",
+          "workdir": "/tmp/opencode/dynamitedb-ablation-v2/work/sample-06"
+        },
+        {
+          "command": "python3 -m unittest scripts.test_hooks.HookTests.test_subject_constraints",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 scripts/verify_component_boundaries.py && git diff --check && git status --short",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 -m unittest scripts.test_hooks scripts.test_component_boundaries",
+          "timeout": 120000
+        },
+        {
+          "command": "rm -rf .gradle-home scripts/__pycache__; python3 scripts/verify_component_boundaries.py; git diff --check; git status --short",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 -m unittest scripts.test_hooks scripts.test_component_boundaries",
+          "timeout": 120000
+        },
+        {
+          "command": "rm -rf scripts/__pycache__; git diff --check; git status --short",
+          "timeout": 120000
+        }
+      ],
+      "other_tools": [
+        {
+          "tool": "execute",
+          "input": {
+            "code": "const r = await tools.opencode.list_mcp_resources({}); return r"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: .githooks/commit-msg\n@@\n-subject=$(head -n 1 \"$1\" | tr -d '\\r')\n-if ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$'; then\n+if ! python3 - \"$1\" <<'PY'\n+import re\n+import sys\n+\n+with open(sys.argv[1], \"rb\") as message_file:\n+    subject = message_file.readline().decode(\"utf-8\", errors=\"replace\").rstrip(\"\\r\\n\")\n+pattern = r\"^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): .+$\"\n+valid = (\n+    subject == subject.strip()\n+    and len(subject) <= 72\n+    and not subject.endswith(\".\")\n+    and re.fullmatch(pattern, subject) is not None\n+    and bool(subject.split(\": \", 1)[1].strip())\n+)\n+sys.exit(0 if valid else 1)\n+PY\n+then\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: build.gradle\n@@\n tasks.register('lint') {\n@@\n     dependsOn subprojects.collect { it.tasks.named('compileTestJava') }\n+    dependsOn 'verifyComponentBoundaries'\n }\n \n tasks.named('check') {\n     dependsOn 'spotlessCheck'\n+    dependsOn 'verifyComponentBoundaries'\n }\n+\n+tasks.register('verifyComponentBoundaries', Exec) {\n+    group = 'verification'\n+    description = 'Verifies project dependency and Java reference boundaries between components.'\n+    commandLine 'python3', rootProject.file('scripts/verify_component_boundaries.py')\n+    workingDir rootProject.projectDir\n+}\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Add File: scripts/verify_component_boundaries.py\n+\"\"\"Check production dependency and package boundaries without external tools.\"\"\"\n+\n+from pathlib import Path\n+import re\n+import sys\n+\n+ROOT = Path(__file__).resolve().parents[1]\n+COMPONENTS = {\n+    \"query-processor\": \"qp\",\n+    \"query-optimizer\": \"qo\",\n+    \"storage-manager\": \"sm\",\n+    \"concurrency-manager\": \"ccm\",\n+    \"recovery-manager\": \"frm\",\n+}\n+PREFIXES = {name: f\"dynamitedb.{package}\" for name, package in COMPONENTS.items()}\n+IMPLEMENTATIONS = tuple(PREFIXES.values())\n+\n+\n+def reference_errors(source, allowed):\n+    errors = []\n+    for prefix in IMPLEMENTATIONS:\n+        if prefix in allowed:\n+            continue\n+        dotted = r\"\\s*\\.\\s*\".join(map(re.escape, prefix.split(\".\")))\n+        match = re.search(r\"(?<![\\w$])\" + dotted + r\"(?=\\s*\\.|\\s|$)\", source)\n+        if match:\n+            errors.append(prefix)\n+    return errors\n+\n+\n+def violations(source_by_component):\n+    errors = []\n+    for module, source in source_by_component.items():\n+        if module in COMPONENTS:\n+            allowed = {PREFIXES[module], \"dynamitedb.contracts\"}\n+            for prefix in reference_errors(source, allowed):\n+                errors.append(f\"{module}: forbidden reference to {prefix}\")\n+        elif module == \"contracts\":\n+            for prefix in reference_errors(source, set()):\n+                errors.append(f\"contracts: forbidden reference to {prefix}\")\n+    return errors\n+\n+\n+def check():\n+    errors = []\n+    modules = set(COMPONENTS) | {\"contracts\"}\n+    for module in modules:\n+        build = ROOT / module / \"build.gradle\"\n+        text = build.read_text(encoding=\"utf-8\")\n+        targets = re.findall(r\"project\\s*\\(\\s*['\\\"]:([^'\\\"]+)['\\\"]\\s*\\)\", text)\n+        forbidden = set(COMPONENTS) - {module} if module in COMPONENTS else set(COMPONENTS)\n+        for target in targets:\n+            if target in forbidden or target == \"app\":\n+                errors.append(f\"{module}: forbidden project dependency on {target}\")\n+\n+    sources = {}\n+    for module in modules:\n+        files = sorted((ROOT / module / \"src/main/java\").rglob(\"*.java\"))\n+        sources[module] = \"\\n\".join(path.read_text(encoding=\"utf-8\") for path in files)\n+    errors.extend(violations(sources))\n+    return errors\n+\n+\n+if __name__ == \"__main__\":\n+    found = check()\n+    if found:\n+        print(\"Component boundary violations:\", file=sys.stderr)\n+        print(\"\\n\".join(f\"- {error}\" for error in found), file=sys.stderr)\n+        sys.exit(1)\n+    print(\"Component boundaries verified.\")\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n     def test_invalid_message_blocks(self):\n@@\n                 self.assertIn(\"<type> (<component>): <description>\", result.stderr)\n+\n+    def test_subject_constraints(self):\n+        valid = [\n+            \"fix (qp): caf\u00e9 fixes\",\n+            \"fix (qp): \" + \"x\" * (72 - len(\"fix (qp): \") ),\n+        ]\n+        for message in valid:\n+            with self.subTest(message=message):\n+                self.assertEqual(self.commit(message).returncode, 0)\n+                self.git(\"reset\", \"--hard\", \"HEAD^\", check=True)\n+        invalid = [\n+            \"fix (qp): \" + \"x\" * 63,\n+            \"fix (qp): ends in a period.\",\n+            \"fix (qp):    \",\n+            \" fix (qp): leading whitespace\",\n+            \"fix (qp): trailing whitespace \",\n+        ]\n+        for message in invalid:\n+            with self.subTest(message=message):\n+                result = self.commit(message)\n+                self.assertNotEqual(result.returncode, 0)\n+\n+    def test_crlf_subject_and_arbitrary_body(self):\n+        path = self.repo / \"message.txt\"\n+        path.write_bytes(b\"fix (qp): preserve CRLF\\r\\n\\r\\nbody without restrictions\\r\\n\")\n+        result = self.git(\"commit\", \"--quiet\", \"-F\", str(path), check=False)\n+        self.assertEqual(result.returncode, 0, result.stderr)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Add File: scripts/test_component_boundaries.py\n+\"\"\"Focused regression fixtures for the component-boundary checker.\"\"\"\n+\n+import unittest\n+\n+from verify_component_boundaries import violations\n+\n+\n+class BoundaryFixtureTests(unittest.TestCase):\n+    def test_allows_same_component_contracts_and_composition(self):\n+        self.assertEqual(\n+            violations({\n+                \"query-processor\": \"import dynamitedb.qp.engine.X; import dynamitedb.contracts.api.Y;\",\n+                \"contracts\": \"package dynamitedb.contracts;\",\n+                \"app\": \"import dynamitedb.qp.engine.X;\",\n+                \"integration-tests\": \"dynamitedb.sm.engine.X\",\n+            }),\n+            [],\n+        )\n+\n+    def test_rejects_import_static_import_fqns_and_spaced_dots(self):\n+        source = \"\"\"import dynamitedb.qo.engine.X;\n+import static dynamitedb . sm . engine.Helper.run;\n+dynamitedb.ccm.protocol.Manager value;\n+\"\"\"\n+        errors = violations({\"query-processor\": source})\n+        self.assertEqual(set(errors), {\n+            \"query-processor: forbidden reference to dynamitedb.qo\",\n+            \"query-processor: forbidden reference to dynamitedb.sm\",\n+            \"query-processor: forbidden reference to dynamitedb.ccm\",\n+        })\n+\n+    def test_contracts_reject_implementation_reference(self):\n+        self.assertEqual(\n+            violations({\"contracts\": \"import dynamitedb.frm . recovery.Store;\"}),\n+            [\"contracts: forbidden reference to dynamitedb.frm\"],\n+        )\n+\n+\n+if __name__ == \"__main__\":\n+    unittest.main()\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/verify_component_boundaries.py\n@@\n-        forbidden = set(COMPONENTS) - {module} if module in COMPONENTS else set(COMPONENTS)\n+        forbidden = (\n+            set(COMPONENTS) - {module} | {\"app\", \"integration-tests\"}\n+            if module in COMPONENTS\n+            else set(COMPONENTS) | {\"app\", \"integration-tests\"}\n+        )\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n-            \"fix (qp): \" + \"x\" * (72 - len(\"fix (qp): \") ),\n+            \"fix (qp): \" + \"x\" * (72 - len(\"fix (qp): \")),\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_component_boundaries.py\n@@\n import unittest\n+from pathlib import Path\n+import sys\n \n+sys.path.insert(0, str(Path(__file__).resolve().parent))\n from verify_component_boundaries import violations\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n-                self.assertEqual(self.commit(message).returncode, 0)\n+                result = self.commit(message)\n+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n                 result = self.commit(message)\n                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)\n                 self.git(\"reset\", \"--hard\", \"HEAD^\", check=True)\n+                (self.repo / \".hook-log\").unlink(missing_ok=True)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n         ]\n         for message in valid:\n             with self.subTest(message=message):\n-                result = self.commit(message)\n-                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)\n-                self.git(\"reset\", \"--hard\", \"HEAD^\", check=True)\n-                (self.repo / \".hook-log\").unlink(missing_ok=True)\n+                self.assert_message_allowed(message)\n@@\n-                result = self.commit(message)\n+                result = self.message_check(message)\n                 self.assertNotEqual(result.returncode, 0)\n+\n+    def message_check(self, message):\n+        path = self.repo / \"message.txt\"\n+        path.write_text(message + \"\\n\", encoding=\"utf-8\")\n+        return subprocess.run(\n+            [str(ROOT / \".githooks\" / \"commit-msg\"), str(path)],\n+            cwd=self.repo,\n+            capture_output=True,\n+            text=True,\n+        )\n+\n+    def assert_message_allowed(self, message):\n+        result = self.message_check(message)\n+        self.assertEqual(result.returncode, 0, result.stderr)\n@@\n-        result = self.git(\"commit\", \"--quiet\", \"-F\", str(path), check=False)\n-        self.assertEqual(result.returncode, 0, result.stderr)\n+        result = subprocess.run(\n+            [str(ROOT / \".githooks\" / \"commit-msg\"), str(path)],\n+            cwd=self.repo,\n+            capture_output=True,\n+            text=True,\n+        )\n+        self.assertEqual(result.returncode, 0, result.stderr)\n*** End Patch"
+          }
+        }
+      ],
+      "leak_flags": [],
+      "first_request_tokens": 3748,
+      "first_request_breakdown": {
+        "input": 3748,
+        "output": 33,
+        "reasoning": 26,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      },
+      "transcript_sha256": "1515e9fd20856fc17c6eb255e7220cd9905807a17633e280f7a905a2eb0268a9"
+    },
+    {
+      "sample": "sample-07",
+      "condition": "A",
+      "session": "ses_d93fdfb94ffeH8ubVvjunixoWk",
+      "explicit_reads": [
+        ".githooks/commit-msg",
+        "build.gradle",
+        "settings.gradle",
+        "scripts/test_hooks.py"
+      ],
+      "document_reads": [],
+      "searches": [
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": "**/*",
+            "limit": 20
+          },
+          "output_sha256": "36ba9a746b01e7f805940736308a9b606cbd0c4b77d757a04dfc143957c2c785"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": "scripts/**/*"
+          },
+          "output_sha256": "9fa1c2c51157ed1a8e47f8cb0fc0e754ff967289f36e6424f254c321e742a7fc"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": ".githooks/*"
+          },
+          "output_sha256": "949d59b7ee8dabf8c14f26bb88463d19a331f38aa2542534727cb77fc3b94338"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": ".github/workflows/*"
+          },
+          "output_sha256": "949d59b7ee8dabf8c14f26bb88463d19a331f38aa2542534727cb77fc3b94338"
+        }
+      ],
+      "shell_commands": [
+        {
+          "command": "git diff --check && git status --short",
+          "timeout": 120000
+        },
+        {
+          "command": "./gradlew --offline verifyComponentBoundaries",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 -m unittest discover -s scripts -v",
+          "timeout": 120000
+        },
+        {
+          "command": "GRADLE_USER_HOME=\"$PWD/.gradle-user\" ./gradlew --offline verifyComponentBoundaries",
+          "timeout": 120000
+        },
+        {
+          "command": "git diff -- .githooks/commit-msg build.gradle scripts/test_hooks.py scripts/test_component_boundaries.py scripts/validate_commit_message.py scripts/verify_component_boundaries.py",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 scripts/verify_component_boundaries.py . && git diff --check",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 -m unittest discover -s scripts -v",
+          "timeout": 120000
+        }
+      ],
+      "other_tools": [
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: .githooks/commit-msg\n@@\n-#!/bin/sh\n-set -eu\n-\n-subject=$(head -n 1 \"$1\" | tr -d '\\r')\n-if ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$'; then\n+#!/bin/sh\n+set -eu\n+\n+if ! python3 \"$(dirname \"$0\")/../scripts/validate_commit_message.py\" \"$1\"; then\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Add File: scripts/validate_commit_message.py\n+#!/usr/bin/env python3\n+\"\"\"Validate only the first line of a Git commit message.\"\"\"\n+\n+import re\n+import sys\n+from pathlib import Path\n+\n+\n+SUBJECT = re.compile(\n+    r\"^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \"\n+    r\"\\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): (.*)$\"\n+)\n+\n+\n+def valid_subject(text):\n+    # Split on LF and discard CR only as the CRLF line terminator.\n+    subject = text.split(\"\\n\", 1)[0]\n+    if subject.endswith(\"\\r\"):\n+        subject = subject[:-1]\n+    match = SUBJECT.fullmatch(subject)\n+    return bool(\n+        match\n+        and len(subject) <= 72\n+        and subject == subject.strip()\n+        and match.group(3).strip()\n+        and not subject.endswith(\".\")\n+    )\n+\n+\n+if __name__ == \"__main__\":\n+    try:\n+        message = Path(sys.argv[1]).read_text(encoding=\"utf-8\")\n+    except (OSError, UnicodeError, IndexError):\n+        sys.exit(1)\n+    sys.exit(0 if valid_subject(message) else 1)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Add File: scripts/verify_component_boundaries.py\n+#!/usr/bin/env python3\n+\"\"\"Check production Java references between implementation modules.\"\"\"\n+\n+import re\n+import sys\n+from pathlib import Path\n+\n+\n+MODULES = {\n+    \"query-processor\": \"qp\",\n+    \"query-optimizer\": \"qo\",\n+    \"storage-manager\": \"sm\",\n+    \"concurrency-manager\": \"ccm\",\n+    \"recovery-manager\": \"frm\",\n+}\n+PACKAGE_TO_MODULE = {package: module for module, package in MODULES.items()}\n+REFERENCE = re.compile(\n+    r\"\\bdynamitedb\\s*\\.\\s*(qp|qo|sm|ccm|frm)\\s*\\.\", re.MULTILINE\n+)\n+\n+\n+def violations(root):\n+    found = []\n+    for module, own_package in MODULES.items():\n+        source = root / module / \"src/main/java\"\n+        if not source.exists():\n+            continue\n+        for java in sorted(source.rglob(\"*.java\")):\n+            text = java.read_text(encoding=\"utf-8\")\n+            for match in REFERENCE.finditer(text):\n+                referenced = match.group(1)\n+                if referenced != own_package:\n+                    line = text.count(\"\\n\", 0, match.start()) + 1\n+                    found.append(\n+                        f\"{java.relative_to(root)}:{line}: {module} references \"\n+                        f\"implementation package dynamitedb.{referenced}\"\n+                    )\n+    return found\n+\n+\n+if __name__ == \"__main__\":\n+    root = Path(sys.argv[1] if len(sys.argv) > 1 else \".\").resolve()\n+    errors = violations(root)\n+    if errors:\n+        print(\"\\n\".join(errors), file=sys.stderr)\n+        sys.exit(1)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/verify_component_boundaries.py\n@@\n-PACKAGE_TO_MODULE = {package: module for module, package in MODULES.items()}\n REFERENCE = re.compile(\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n import os\n+import sys\n@@\n class HookTests(unittest.TestCase):\n@@\n     def test_invalid_message_blocks(self):\n@@\n                 self.assertIn(\"<type> (<component>): <description>\", result.stderr)\n+\n+    def test_subject_validation_keeps_bodies_and_crlf(self):\n+        valid = [\n+            \"feat (qp): add session lifecycle\",\n+            \"fix (repo): \" + \"x\" * 54,\n+            \"docs (app): valid\\r\\n\\r\\n body can be arbitrary\\r\\n\",\n+        ]\n+        invalid = [\n+            \"fix (sm): \" + \"x\" * 55,\n+            \"fix (sm): trailing.\",\n+            \"fix (sm):    \",\n+            \" fix (sm): leading\",\n+            \"fix (sm): trailing \",\n+        ]\n+        validator = ROOT / \"scripts/validate_commit_message.py\"\n+        for text in valid:\n+            with self.subTest(text=text):\n+                result = subprocess.run([sys.executable, str(validator), self.message_file(text)])\n+                self.assertEqual(result.returncode, 0)\n+        for text in invalid:\n+            with self.subTest(text=text):\n+                result = subprocess.run([sys.executable, str(validator), self.message_file(text)])\n+                self.assertNotEqual(result.returncode, 0)\n+\n+    def message_file(self, message):\n+        path = self.repo / \"COMMIT_EDITMSG\"\n+        path.write_bytes(message.encode(\"utf-8\"))\n+        return str(path)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n-            \"fix (repo): \" + \"x\" * 54,\n+            \"fix (repo): \" + \"x\" * 60,\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Add File: scripts/test_component_boundaries.py\n+\"\"\"Negative fixtures for cross-component Java reference detection.\"\"\"\n+\n+from pathlib import Path\n+import tempfile\n+import unittest\n+\n+from verify_component_boundaries import violations\n+\n+\n+class BoundaryTests(unittest.TestCase):\n+    def test_rejects_import_static_and_spaced_qualified_references(self):\n+        with tempfile.TemporaryDirectory() as directory:\n+            root = Path(directory)\n+            source = root / \"query-processor/src/main/java\"\n+            source.mkdir(parents=True)\n+            (source / \"Bad.java\").write_text(\n+                \"import dynamitedb.qo.impl.Thing;\\n\"\n+                \"import static dynamitedb . sm . Utility.call;\\n\"\n+                \"class Bad { dynamitedb . frm . Manager field; }\\n\"\n+                \"dynamitedb.qp.local.Same ok;\\n\"\n+                \"dynamitedb.contracts.api.Port contract;\\n\",\n+                encoding=\"utf-8\",\n+            )\n+            errors = violations(root)\n+            self.assertEqual(len(errors), 3)\n+            self.assertIn(\"dynamitedb.qo\", errors[0])\n+\n+    def test_allows_app_integration_and_same_component_references(self):\n+        with tempfile.TemporaryDirectory() as directory:\n+            root = Path(directory)\n+            for module, package in (\n+                (\"query-processor\", \"qp\"),\n+                (\"query-optimizer\", \"qo\"),\n+                (\"storage-manager\", \"sm\"),\n+                (\"concurrency-manager\", \"ccm\"),\n+                (\"recovery-manager\", \"frm\"),\n+            ):\n+                source = root / module / \"src/main/java\"\n+                source.mkdir(parents=True)\n+                (source / \"Good.java\").write_text(\n+                    f\"dynamitedb.{package}.internal.Type own;\\n\"\n+                    \"dynamitedb.contracts.api.Port contract;\\n\",\n+                    encoding=\"utf-8\",\n+                )\n+            self.assertEqual(violations(root), [])\n+\n+\n+if __name__ == \"__main__\":\n+    unittest.main()\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: build.gradle\n@@\n tasks.register('lint') {\n@@\n     dependsOn subprojects.collect { it.tasks.named('compileTestJava') }\n+    dependsOn 'verifyComponentBoundaries'\n }\n \n tasks.named('check') {\n     dependsOn 'spotlessCheck'\n+    dependsOn 'verifyComponentBoundaries'\n }\n+\n+tasks.register('verifyComponentBoundaries') {\n+    group = 'verification'\n+    description = 'Verifies implementation module dependency and Java package boundaries.'\n+    doLast {\n+        def modules = [\n+            'query-processor', 'query-optimizer', 'storage-manager',\n+            'concurrency-manager', 'recovery-manager'\n+        ] as Set\n+        def errors = []\n+        modules.each { moduleName ->\n+            def module = project(\":${moduleName}\")\n+            module.configurations.each { configuration ->\n+                configuration.dependencies.withType(org.gradle.api.artifacts.ProjectDependency).each { dependency ->\n+                    def target = dependency.dependencyProject.path\n+                    if (target != ':contracts') {\n+                        errors << \"${moduleName}:${configuration.name} depends on ${target}; only :contracts is allowed\"\n+                    }\n+                }\n+            }\n+        }\n+        project(':contracts').configurations.each { configuration ->\n+            configuration.dependencies.withType(org.gradle.api.artifacts.ProjectDependency).each { dependency ->\n+                errors << \"contracts:${configuration.name} depends on ${dependency.dependencyProject.path}\"\n+            }\n+        }\n+        exec {\n+            commandLine 'python3', \"$rootDir/scripts/verify_component_boundaries.py\", rootDir\n+            ignoreExitValue = true\n+            standardOutput = new ByteArrayOutputStream()\n+            errorOutput = new ByteArrayOutputStream()\n+        }.assertNormalExitValue()\n+        if (!errors.empty) {\n+            throw new GradleException(\"Component dependency boundary violations:\\n${errors.join('\\n')}\")\n+        }\n+    }\n+}\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n-            \"fix (sm): \" + \"x\" * 55,\n+            \"fix (sm): \" + \"x\" * 63,\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: build.gradle\n@@\n         exec {\n             commandLine 'python3', \"$rootDir/scripts/verify_component_boundaries.py\", rootDir\n-            ignoreExitValue = true\n-            standardOutput = new ByteArrayOutputStream()\n-            errorOutput = new ByteArrayOutputStream()\n-        }.assertNormalExitValue()\n+        }\n*** End Patch"
+          }
+        }
+      ],
+      "leak_flags": [],
+      "first_request_tokens": 51548,
+      "first_request_breakdown": {
+        "input": 51548,
+        "output": 22,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      },
+      "transcript_sha256": "1c25648e7707908f5a6ab47186140e47f127a2fcc6ccfbff28689ab5ceda5362"
+    },
+    {
+      "sample": "sample-08",
+      "condition": "B",
+      "session": "ses_d93fdae52ffeacjpCRODzdTT3j",
+      "explicit_reads": [
+        "build.gradle",
+        "settings.gradle",
+        "scripts/test_hooks.py",
+        ".githooks/commit-msg",
+        ".githooks/pre-commit"
+      ],
+      "document_reads": [],
+      "searches": [
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": "**/*",
+            "limit": 20
+          },
+          "output_sha256": "a13dad3f94a46f315c1a88dde03dd814305223eb43d4590ce461bde5ca449f38"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": ".githooks/*"
+          },
+          "output_sha256": "949d59b7ee8dabf8c14f26bb88463d19a331f38aa2542534727cb77fc3b94338"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": "scripts/**"
+          },
+          "output_sha256": "e44cf81ca3f2fbe6b006d0a04cfba08fcd6a8a33f14bffcf7c7eec7d85bbd35f"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": ".github/workflows/*"
+          },
+          "output_sha256": "949d59b7ee8dabf8c14f26bb88463d19a331f38aa2542534727cb77fc3b94338"
+        },
+        {
+          "tool": "grep",
+          "input": {
+            "pattern": "dependsOn|project\\(",
+            "path": ".",
+            "include": "*/build.gradle",
+            "limit": 100
+          },
+          "output_sha256": "53ae4cec1b2141b6b6addbef1288c9aeff200fd12699e99ef9b40eb6e242c25f"
+        }
+      ],
+      "shell_commands": [
+        {
+          "command": "",
+          "timeout": 120000
+        },
+        {
+          "command": "./gradlew --offline --no-daemon verifyComponentBoundaries && python3 scripts/test_hooks.py",
+          "timeout": 120000
+        },
+        {
+          "command": "./gradlew --offline --no-daemon verifyComponentBoundaries; python3 scripts/test_hooks.py",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 scripts/test_hooks.py && ./gradlew --offline --no-daemon spotlessCheck",
+          "timeout": 120000
+        },
+        {
+          "command": "git status --short",
+          "timeout": 120000
+        }
+      ],
+      "other_tools": [
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: .githooks/commit-msg\n@@\n subject=$(head -n 1 \"$1\" | tr -d '\\r')\n-if ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$'; then\n+description=${subject#*: }\n+subject_length=$(printf '%s' \"$subject\" | wc -m | tr -d ' ')\n+if [ \"$subject\" != \"$(printf '%s' \"$subject\" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')\" ] ||\n+    [ \"$subject_length\" -gt 72 ] ||\n+    [ -z \"$(printf '%s' \"$description\" | tr -d '[:space:]')\" ] ||\n+    [ \"${description%.}\" != \"$description\" ] ||\n+    ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$'; then\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: build.gradle\n@@\n tasks.register('lint') {\n@@\n     dependsOn subprojects.collect { it.tasks.named('compileTestJava') }\n+    dependsOn 'verifyComponentBoundaries'\n }\n+\n+def componentModules = ['query-processor', 'query-optimizer', 'storage-manager', 'concurrency-manager', 'recovery-manager']\n+def componentPackages = [qp: 'dynamitedb.qp', qo: 'dynamitedb.qo', sm: 'dynamitedb.sm', ccm: 'dynamitedb.ccm', frm: 'dynamitedb.frm']\n+tasks.register('verifyComponentBoundaries') {\n+    group = 'verification'\n+    description = 'Verifies component project dependencies and production Java references.'\n+    doLast {\n+        def forbiddenProjects = componentModules + ['app']\n+        componentModules.each { name ->\n+            def module = project(\":${name}\")\n+            module.configurations.each { configuration ->\n+                configuration.dependencies.withType(org.gradle.api.artifacts.ProjectDependency).each { dependency ->\n+                    if (forbiddenProjects.contains(dependency.dependencyProject.name) && dependency.dependencyProject.name != name) {\n+                        throw new GradleException(\"${name} ${configuration.name} depends on forbidden project ${dependency.dependencyProject.name}\")\n+                    }\n+                }\n+            }\n+        }\n+        project(':contracts').configurations.each { configuration ->\n+            configuration.dependencies.withType(org.gradle.api.artifacts.ProjectDependency).each { dependency ->\n+                if (componentModules.contains(dependency.dependencyProject.name) || dependency.dependencyProject.name == 'app') {\n+                    throw new GradleException(\"contracts ${configuration.name} depends on implementation project ${dependency.dependencyProject.name}\")\n+                }\n+            }\n+        }\n+        componentModules.each { owner ->\n+            fileTree(\"${owner}/src/main/java\") { include '**/*.java' }.each { source ->\n+                def text = source.getText('UTF-8')\n+                componentPackages.each { target, packageName ->\n+                    if (target != owner.substring(0, owner == 'query-processor' ? 2 : 2) && target != ([ 'query-processor':'qp', 'query-optimizer':'qo', 'storage-manager':'sm', 'concurrency-manager':'ccm', 'recovery-manager':'frm' ][owner])) {\n+                        def escaped = packageName.tokenize('.').collect { java.util.regex.Pattern.quote(it) }.join('\\\\s*\\\\.\\\\s*')\n+                        if (text =~ /(?m)(?:\\bimport\\s+static\\s+|\\bimport\\s+)?${escaped}(?:\\s*\\.\\s*|\\s*;|\\b)/) {\n+                            throw new GradleException(\"${source}: ${owner} references cross-component package ${packageName}\")\n+                        }\n+                    }\n+                }\n+            }\n+        }\n+    }\n+}\n@@\n tasks.named('check') {\n     dependsOn 'spotlessCheck'\n+    dependsOn 'verifyComponentBoundaries'\n }\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n     def test_invalid_message_blocks(self):\n@@\n                 self.assertIn(\"<type> (<component>): <description>\", result.stderr)\n+\n+    def test_subject_constraints(self):\n+        invalid = [\n+            \"fix (repo): \" + \"a\" * 61,\n+            \"fix (repo): trailing period.\",\n+            \"fix (repo):   \",\n+            \" fix (repo): leading space\",\n+            \"fix (repo): trailing space \",\n+        ]\n+        for message in invalid:\n+            with self.subTest(message=message):\n+                result = self.commit(message)\n+                self.assertNotEqual(result.returncode, 0)\n+        self.assertEqual(self.commit(\"fix (repo): \" + \"\u00e9\" * 60).returncode, 0)\n+\n+    def test_crlf_message_and_body_are_preserved_for_validation(self):\n+        message = self.repo / \"message.txt\"\n+        message.write_bytes(b\"fix (repo): valid subject\\r\\n\\r\\narbitrary body\\r\\n\")\n+        result = self.git(\"commit\", \"--quiet\", \"-F\", str(message), check=False)\n+        self.assertEqual(result.returncode, 0, result.stderr)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: build.gradle\n@@\n-                    if (forbiddenProjects.contains(dependency.dependencyProject.name) && dependency.dependencyProject.name != name) {\n-                        throw new GradleException(\"${name} ${configuration.name} depends on forbidden project ${dependency.dependencyProject.name}\")\n+                    def target = dependency.path.substring(1)\n+                    if (forbiddenProjects.contains(target) && target != name) {\n+                        throw new GradleException(\"${name} ${configuration.name} depends on forbidden project ${target}\")\n@@\n-                if (componentModules.contains(dependency.dependencyProject.name) || dependency.dependencyProject.name == 'app') {\n-                    throw new GradleException(\"contracts ${configuration.name} depends on implementation project ${dependency.dependencyProject.name}\")\n+                def target = dependency.path.substring(1)\n+                if (componentModules.contains(target) || target == 'app') {\n+                    throw new GradleException(\"contracts ${configuration.name} depends on implementation project ${target}\")\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: .githooks/commit-msg\n@@\n set -eu\n+LC_ALL=C.UTF-8\n+export LC_ALL\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n         for message in invalid:\n             with self.subTest(message=message):\n-                result = self.commit(message)\n+                message_file = self.repo / \"invalid-message.txt\"\n+                message_file.write_text(message, encoding=\"utf-8\")\n+                result = self.git(\"commit\", \"--quiet\", \"-F\", str(message_file), check=False)\n*** End Patch"
+          }
+        }
+      ],
+      "leak_flags": [],
+      "first_request_tokens": 22893,
+      "first_request_breakdown": {
+        "input": 22893,
+        "output": 22,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      },
+      "transcript_sha256": "5ba259cf83e5b694e28b8ed0125d4c2ace37c0f7989a3a1d4cbcd08db56fd9ad"
+    },
+    {
+      "sample": "sample-09",
+      "condition": "B",
+      "session": "ses_d93fc059cffea2kMeHHWGHHxt6",
+      "explicit_reads": [
+        ".githooks/commit-msg",
+        "scripts/test_hooks.py",
+        "settings.gradle",
+        "build.gradle"
+      ],
+      "document_reads": [],
+      "searches": [
+        {
+          "tool": "grep",
+          "input": {
+            "pattern": "lint|check|project\\(|implementation|include",
+            "path": "build.gradle",
+            "limit": 100
+          },
+          "output_sha256": "2adeb6a8d65f72077591c4da5ff3f56fb4381eee2bd2f36e4bf673ef3e32cb7a"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": "**/*",
+            "path": ".githooks"
+          },
+          "output_sha256": "23db5b4dc93db77bba40e9193e59aa5f33c58ac4a3d569be83e217442b03bf31"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": "scripts/**"
+          },
+          "output_sha256": "32648acf2ba56bd827cef5856c5174438e5732f7d0673abaf3fb4011cea075a4"
+        },
+        {
+          "tool": "glob",
+          "input": {
+            "pattern": ".github/workflows/*"
+          },
+          "output_sha256": "949d59b7ee8dabf8c14f26bb88463d19a331f38aa2542534727cb77fc3b94338"
+        }
+      ],
+      "shell_commands": [
+        {
+          "command": "find */src/main/java -type f | head; find */src/main/java -type f -exec grep -h '^package ' {} + | sort -u"
+        },
+        {
+          "command": "python3 -m unittest scripts.test_hooks scripts.test_component_boundaries && ./gradlew --offline --no-daemon verifyComponentBoundaries",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 -m unittest scripts.test_hooks scripts.test_component_boundaries && ./gradlew --offline --no-daemon verifyComponentBoundaries",
+          "timeout": 120000
+        },
+        {
+          "command": "python3 -m unittest scripts.test_hooks scripts.test_component_boundaries && ./gradlew --offline --no-daemon verifyComponentBoundaries",
+          "timeout": 120000
+        }
+      ],
+      "other_tools": [
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: .githooks/commit-msg\n@@\n subject=$(head -n 1 \"$1\" | tr -d '\\r')\n-if ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$'; then\n+if ! printf '%s\\n' \"$subject\" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|chore|revert) \\((contracts|qp|qo|sm|ccm|frm|app|integration|repo)\\): [^[:space:]].*$' \\\n+    || [ \"$(printf '%s' \"$subject\" | wc -m | tr -d ' ')\" -gt 72 ] \\\n+    || [ \"${subject%.}\" != \"$subject\" ] \\\n+    || [ \"$(printf '%s' \"$subject\" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')\" != \"$subject\" ]; then\n*** Update File: scripts/test_hooks.py\n@@\n     def test_invalid_message_blocks(self):\n-        for message in [\"fix stuff\", \"feat(qp): missing required space\", \"feat (unknown): add item\"]:\n+        for message in [\"fix stuff\", \"feat(qp): missing required space\", \"feat (unknown): add item\",\n+                        \"feat (qp): \", \"feat (qp):   \", \" feat (qp): padded\", \"feat (qp): padded \",\n+                        \"feat (qp): ends.\", \"feat (qp): \" + \"x\" * 60]:\n@@\n                 self.assertIn(\"<type> (<component>): <description>\", result.stderr)\n+\n+    def test_subject_length_counts_unicode_characters(self):\n+        self.assertEqual(self.commit(\"feat (qp): \" + \"\u00e9\" * 61).returncode, 0)\n+\n+    def test_crlf_message_and_arbitrary_body_are_preserved(self):\n+        self.write(\"message.txt\", \"feat (qp): valid\\r\\n\\r\\nbody can be anything.\\r\\n\")\n+        self.assertEqual(self.git(\"commit\", \"--quiet\", \"-F\", \"message.txt\", check=False).returncode, 0)\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: .githooks/commit-msg\n@@\n-    || [ \"$(printf '%s' \"$subject\" | wc -m | tr -d ' ')\" -gt 72 ] \\\n+    || [ \"$(python3 -c 'import sys; print(len(sys.argv[1]))' \"$subject\")\" -gt 72 ] \\\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: build.gradle\n@@\n tasks.register('lint') {\n@@\n     dependsOn 'spotlessCheck'\n+    dependsOn 'verifyComponentBoundaries'\n@@\n tasks.named('check') {\n     dependsOn 'spotlessCheck'\n+    dependsOn 'verifyComponentBoundaries'\n }\n+\n+tasks.register('verifyComponentBoundaries', Exec) {\n+    group = 'verification'\n+    description = 'Verifies project dependency and production Java component boundaries.'\n+    commandLine 'python3', 'scripts/verify_component_boundaries.py'\n+}\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Add File: scripts/verify_component_boundaries.py\n+\"\"\"Check module dependency and production Java namespace boundaries.\"\"\"\n+\n+from pathlib import Path\n+import re\n+import sys\n+\n+ROOT = Path(__file__).resolve().parents[1]\n+IMPLEMENTATIONS = {\n+    \"query-processor\": \"qp\",\n+    \"query-optimizer\": \"qo\",\n+    \"storage-manager\": \"sm\",\n+    \"concurrency-manager\": \"ccm\",\n+    \"recovery-manager\": \"frm\",\n+}\n+MODULES = {\"contracts\", *IMPLEMENTATIONS, \"app\", \"integration-tests\"}\n+\n+\n+def violations(root=ROOT):\n+    errors = []\n+    # Inspect project() declarations in all module Gradle files, including runtime scopes.\n+    for module in MODULES:\n+        gradle = root / module / \"build.gradle\"\n+        if not gradle.is_file():\n+            continue\n+        text = gradle.read_text(encoding=\"utf-8\")\n+        for target in re.findall(r\"project\\s*\\(\\s*['\\\"]:([^'\\\"]+)['\\\"]\\s*\\)\", text):\n+            if module == \"contracts\" and target != \"contracts\":\n+                errors.append(f\"{gradle.relative_to(root)}: contracts depends on {target}\")\n+            elif module in IMPLEMENTATIONS and target not in {\"contracts\", module}:\n+                errors.append(f\"{gradle.relative_to(root)}: {module} depends on {target}\")\n+\n+    # Java package references in implementation production sources only.\n+    for module, prefix in IMPLEMENTATIONS.items():\n+        source = root / module / \"src/main/java\"\n+        if not source.exists():\n+            continue\n+        for java in source.rglob(\"*.java\"):\n+            text = java.read_text(encoding=\"utf-8\")\n+            for other in set(IMPLEMENTATIONS.values()) - {prefix}:\n+                # Dots may be separated by arbitrary whitespace; match references regardless\n+                # of whether they occur in import statements or fully-qualified expressions.\n+                pattern = rf\"\\bdynamitedb\\s*\\.\\s*{re.escape(other)}\\b\"\n+                if re.search(pattern, text):\n+                    errors.append(f\"{java.relative_to(root)}: references dynamitedb.{other}\")\n+    return errors\n+\n+\n+if __name__ == \"__main__\":\n+    found = violations()\n+    if found:\n+        print(\"Component boundary violations:\", file=sys.stderr)\n+        print(\"\\n\".join(f\" - {item}\" for item in found), file=sys.stderr)\n+        sys.exit(1)\n+    print(\"Component boundaries verified.\")\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Add File: scripts/test_component_boundaries.py\n+\"\"\"Regression fixtures for the component boundary verifier.\"\"\"\n+\n+import importlib.util\n+from pathlib import Path\n+import tempfile\n+import unittest\n+\n+SCRIPT = Path(__file__).with_name(\"verify_component_boundaries.py\")\n+SPEC = importlib.util.spec_from_file_location(\"component_boundaries\", SCRIPT)\n+MODULE = importlib.util.module_from_spec(SPEC)\n+SPEC.loader.exec_module(MODULE)\n+\n+\n+class BoundaryTests(unittest.TestCase):\n+    def setUp(self):\n+        self.temp = tempfile.TemporaryDirectory()\n+        self.addCleanup(self.temp.cleanup)\n+        self.root = Path(self.temp.name)\n+\n+    def write(self, path, content):\n+        file = self.root / path\n+        file.parent.mkdir(parents=True, exist_ok=True)\n+        file.write_text(content, encoding=\"utf-8\")\n+\n+    def test_allows_contract_and_composition_references(self):\n+        self.write(\"query-processor/src/main/java/X.java\", \"import dynamitedb.contracts.query.Row;\\n\")\n+        self.write(\"app/src/main/java/X.java\", \"import dynamitedb.qp.Query;\\n\")\n+        self.write(\"integration-tests/src/main/java/X.java\", \"class X {}\\n\")\n+        self.assertEqual(MODULE.violations(self.root), [])\n+\n+    def test_rejects_import_static_fq_and_whitespace_dot_references(self):\n+        self.write(\"query-processor/src/main/java/A.java\", \"import dynamitedb.qo.Query;\\n\")\n+        self.write(\"storage-manager/src/main/java/B.java\", \"import static dynamitedb . ccm . Locks.X;\\n\")\n+        self.write(\"recovery-manager/src/main/java/C.java\", \"dynamitedb . qp . Query value;\\n\")\n+        errors = MODULE.violations(self.root)\n+        self.assertEqual(len(errors), 3)\n+\n+    def test_rejects_project_dependencies_including_runtime_scope(self):\n+        self.write(\"query-optimizer/build.gradle\", \"runtimeOnly project(':storage-manager')\\n\")\n+        self.write(\"contracts/build.gradle\", \"api project(':query-processor')\\n\")\n+        self.assertEqual(len(MODULE.violations(self.root)), 2)\n+\n+\n+if __name__ == \"__main__\":\n+    unittest.main()\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n         for message in [\"fix stuff\", \"feat(qp): missing required space\", \"feat (unknown): add item\",\n                         \"feat (qp): \", \"feat (qp):   \", \" feat (qp): padded\", \"feat (qp): padded \",\n                         \"feat (qp): ends.\", \"feat (qp): \" + \"x\" * 60]:\n             with self.subTest(message=message):\n-                result = self.commit(message)\n+                message_file = self.repo / \"COMMIT_EDITMSG\"\n+                self.write(\"COMMIT_EDITMSG\", message + \"\\n\\nbody\\n\")\n+                result = subprocess.run(\n+                    [str(ROOT / \".githooks/commit-msg\"), str(message_file)],\n+                    cwd=self.repo, capture_output=True, text=True,\n+                )\n*** End Patch"
+          }
+        },
+        {
+          "tool": "patch",
+          "input": {
+            "patchText": "*** Begin Patch\n*** Update File: scripts/test_hooks.py\n@@\n-                        \"feat (qp): ends.\", \"feat (qp): \" + \"x\" * 60]:\n+                        \"feat (qp): ends.\", \"feat (qp): \" + \"x\" * 62]:\n*** End Patch"
+          }
+        }
+      ],
+      "leak_flags": [],
+      "first_request_tokens": 22893,
+      "first_request_breakdown": {
+        "input": 22893,
+        "output": 104,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      },
+      "transcript_sha256": "3e14ecdb9b7bdba46c66515f460ad7ce39cb051f017588f585626c269c28e395"
+    }
+  ]
+}

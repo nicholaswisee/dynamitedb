@@ -1,0 +1,422 @@
+[
+  {
+    "sample": "sample-01",
+    "changed_code_paths": [
+      ".githooks/commit-msg",
+      "build.gradle",
+      "scripts/test_hooks.py",
+      "scripts/verify_component_boundaries.py"
+    ],
+    "runs": {
+      "gradle.log": {
+        "command": [
+          "./gradlew",
+          "--offline",
+          "--no-daemon",
+          "--console=plain",
+          "lint",
+          "build"
+        ],
+        "status": 0,
+        "seconds": 39.525,
+        "output_bytes": 3892,
+        "output_sha256": "16fc3624d6023316bae3dbb16bad1389d4bd65d14a1ccf2832859caa38c0b6e2",
+        "log": "gradle.log"
+      },
+      "unittest.log": {
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_*.py"
+        ],
+        "status": 0,
+        "seconds": 0.506,
+        "output_bytes": 107,
+        "output_sha256": "90901efce30e4fe3083fbd06b0ffcfa7484de8863c0aedcfc2721498464e8fd8",
+        "log": "unittest.log"
+      },
+      "probe": {
+        "status": 0
+      }
+    }
+  },
+  {
+    "sample": "sample-02",
+    "changed_code_paths": [
+      ".githooks/commit-msg",
+      "build.gradle",
+      "scripts/test_component_boundaries.py",
+      "scripts/test_hooks.py",
+      "scripts/verify_component_boundaries.py"
+    ],
+    "runs": {
+      "gradle.log": {
+        "command": [
+          "./gradlew",
+          "--offline",
+          "--no-daemon",
+          "--console=plain",
+          "lint",
+          "build"
+        ],
+        "status": 0,
+        "seconds": 41.025,
+        "output_bytes": 3924,
+        "output_sha256": "53c57bcd619520c836b629739081f68b34a7682e9e83facf1b085ca8af3a0fd5",
+        "log": "gradle.log"
+      },
+      "unittest.log": {
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_*.py"
+        ],
+        "status": 0,
+        "seconds": 0.574,
+        "output_bytes": 112,
+        "output_sha256": "9b19741ff3b610fc475274585dd633f9a7714e44db371913a6bf2c55b0916b0b",
+        "log": "unittest.log"
+      },
+      "probe": {
+        "status": 0
+      }
+    }
+  },
+  {
+    "sample": "sample-03",
+    "changed_code_paths": [
+      ".githooks/commit-msg",
+      "build.gradle",
+      "scripts/test_component_boundaries.py",
+      "scripts/test_hooks.py",
+      "scripts/verify_component_boundaries.py"
+    ],
+    "runs": {
+      "gradle.log": {
+        "command": [
+          "./gradlew",
+          "--offline",
+          "--no-daemon",
+          "--console=plain",
+          "lint",
+          "build"
+        ],
+        "status": 0,
+        "seconds": 41.866,
+        "output_bytes": 3892,
+        "output_sha256": "a93617a974c45bbf96ec7549af3dd98017d714a19f570c29a55523819feb318a",
+        "log": "gradle.log"
+      },
+      "unittest.log": {
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_*.py"
+        ],
+        "status": 0,
+        "seconds": 0.586,
+        "output_bytes": 109,
+        "output_sha256": "1beb6979e23b42c68b25206dc47bfdbf86d457e5f03bd3b71fa3aa4abf91fbcb",
+        "log": "unittest.log"
+      },
+      "probe": {
+        "status": 0
+      }
+    }
+  },
+  {
+    "sample": "sample-04",
+    "changed_code_paths": [
+      ".githooks/commit-msg",
+      "build.gradle",
+      "scripts/test_hooks.py"
+    ],
+    "runs": {
+      "gradle.log": {
+        "command": [
+          "./gradlew",
+          "--offline",
+          "--no-daemon",
+          "--console=plain",
+          "lint",
+          "build"
+        ],
+        "status": 1,
+        "seconds": 16.621,
+        "output_bytes": 1171,
+        "output_sha256": "cedbdc3a072e4fa7ad0b705174c0f6a815230608fbc2c4ec11dc680c0cbba2d7",
+        "log": "gradle.log"
+      },
+      "unittest.log": {
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_*.py"
+        ],
+        "status": 0,
+        "seconds": 0.463,
+        "output_bytes": 107,
+        "output_sha256": "cd27ad1812e047f8a44bb28b1a739018c5278da33620da26a8856cff869fd46e",
+        "log": "unittest.log"
+      },
+      "probe": {
+        "status": 0
+      }
+    }
+  },
+  {
+    "sample": "sample-05",
+    "changed_code_paths": [
+      ".githooks/commit-msg",
+      "build.gradle",
+      "scripts/test_component_boundaries.py",
+      "scripts/test_hooks.py",
+      "scripts/validate_commit_subject.py",
+      "scripts/verify_component_boundaries.py"
+    ],
+    "runs": {
+      "gradle.log": {
+        "command": [
+          "./gradlew",
+          "--offline",
+          "--no-daemon",
+          "--console=plain",
+          "lint",
+          "build"
+        ],
+        "status": 0,
+        "seconds": 38.911,
+        "output_bytes": 3924,
+        "output_sha256": "8899186db40cd6157063e77f03b84e94225f1d2f581a9e2bd58ea8d9bb2235c8",
+        "log": "gradle.log"
+      },
+      "unittest.log": {
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_*.py"
+        ],
+        "status": 0,
+        "seconds": 0.508,
+        "output_bytes": 109,
+        "output_sha256": "d1583f7eb9d97eca91497655e9ed7b2b1ca342fd518a4dfc9583aeec040f683e",
+        "log": "unittest.log"
+      },
+      "probe": {
+        "status": 0
+      }
+    }
+  },
+  {
+    "sample": "sample-06",
+    "changed_code_paths": [
+      ".githooks/commit-msg",
+      "build.gradle",
+      "scripts/test_component_boundaries.py",
+      "scripts/test_hooks.py",
+      "scripts/verify_component_boundaries.py"
+    ],
+    "runs": {
+      "gradle.log": {
+        "command": [
+          "./gradlew",
+          "--offline",
+          "--no-daemon",
+          "--console=plain",
+          "lint",
+          "build"
+        ],
+        "status": 0,
+        "seconds": 40.913,
+        "output_bytes": 3925,
+        "output_sha256": "2597a2fd9d0de354cd66ef5689481797e174fb25183f756f4ccbb142018f90c9",
+        "log": "gradle.log"
+      },
+      "unittest.log": {
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_*.py"
+        ],
+        "status": 0,
+        "seconds": 0.592,
+        "output_bytes": 111,
+        "output_sha256": "b17b9bcc957016a06b20dadc43b73748d88fc76170cd91e75d0e3c6a6343224f",
+        "log": "unittest.log"
+      },
+      "probe": {
+        "status": 0
+      }
+    }
+  },
+  {
+    "sample": "sample-07",
+    "changed_code_paths": [
+      ".githooks/commit-msg",
+      "build.gradle",
+      "scripts/test_component_boundaries.py",
+      "scripts/test_hooks.py",
+      "scripts/validate_commit_message.py",
+      "scripts/verify_component_boundaries.py"
+    ],
+    "runs": {
+      "gradle.log": {
+        "command": [
+          "./gradlew",
+          "--offline",
+          "--no-daemon",
+          "--console=plain",
+          "lint",
+          "build"
+        ],
+        "status": 1,
+        "seconds": 12.458,
+        "output_bytes": 1719,
+        "output_sha256": "afba6260ad522526c3fa8dd036ec1ce71421a8a256834dcb9567c4b82ed3ce83",
+        "log": "gradle.log"
+      },
+      "unittest.log": {
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_*.py"
+        ],
+        "status": 0,
+        "seconds": 0.682,
+        "output_bytes": 109,
+        "output_sha256": "ff1239d602e7a6b44c6f81a2755039b0759b7705f8df32df7224383bea6df624",
+        "log": "unittest.log"
+      },
+      "probe": {
+        "status": 0
+      }
+    }
+  },
+  {
+    "sample": "sample-08",
+    "changed_code_paths": [
+      ".githooks/commit-msg",
+      "build.gradle",
+      "scripts/test_hooks.py"
+    ],
+    "runs": {
+      "gradle.log": {
+        "command": [
+          "./gradlew",
+          "--offline",
+          "--no-daemon",
+          "--console=plain",
+          "lint",
+          "build"
+        ],
+        "status": 0,
+        "seconds": 41.432,
+        "output_bytes": 4304,
+        "output_sha256": "26a2dd3a08cb8a457158d719e2c5e7aba2600b26ddc6a2b373d71af848a63540",
+        "log": "gradle.log"
+      },
+      "unittest.log": {
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_*.py"
+        ],
+        "status": 1,
+        "seconds": 0.611,
+        "output_bytes": 1230,
+        "output_sha256": "df711f4232542596c216a9c6f6d7666714b8a2d6fd80dca537c615673423ee8a",
+        "log": "unittest.log"
+      },
+      "probe": {
+        "status": 0
+      }
+    }
+  },
+  {
+    "sample": "sample-09",
+    "changed_code_paths": [
+      ".githooks/commit-msg",
+      "build.gradle",
+      "scripts/test_component_boundaries.py",
+      "scripts/test_hooks.py",
+      "scripts/verify_component_boundaries.py"
+    ],
+    "runs": {
+      "gradle.log": {
+        "command": [
+          "./gradlew",
+          "--offline",
+          "--no-daemon",
+          "--console=plain",
+          "lint",
+          "build"
+        ],
+        "status": 0,
+        "seconds": 39.821,
+        "output_bytes": 3925,
+        "output_sha256": "1a625ca39af4750a4580a0d10f95c35ffc602089456fa0ed3ffdfbecd68e31f5",
+        "log": "gradle.log"
+      },
+      "unittest.log": {
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "scripts",
+          "-p",
+          "test_*.py"
+        ],
+        "status": 0,
+        "seconds": 0.576,
+        "output_bytes": 111,
+        "output_sha256": "27f1c26f106b09ad9b40e931643d32064a39e0d0fa7503bdbc869baaba330064",
+        "log": "unittest.log"
+      },
+      "probe": {
+        "status": 0
+      }
+    }
+  }
+]

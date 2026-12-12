@@ -1,0 +1,448 @@
+{
+  "judge_freeze": {
+    "sha256": "a273842e2fc7fe83eb34b41917f7dc9f10053a6f090ddc704fbf23d7275f0023",
+    "frozen_at": "2026-12-12T21:37:14.997587+00:00",
+    "session": "ses_d93d0e2abffeoLcLNb2Ba5V8Vq",
+    "model": {
+      "id": "gpt-6.2-sol",
+      "providerID": "openai"
+    },
+    "event_log_sha256": "a95ca59972b0c517a50195a23980883f49b054bc21b9502ecdc792c1aea6b1f6",
+    "judge_tools": [
+      {
+        "tool": "read",
+        "input": {
+          "path": "judge-input.json",
+          "limit": 150
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-01/code.diff"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-02/code.diff"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-03/code.diff"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-06/code.diff"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-05/code.diff"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-04/code.diff"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-07/code.diff"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-08/code.diff"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-09/code.diff"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-03/gradle.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-03/unittest.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-01/gradle.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-01/unittest.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-02/unittest.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-02/gradle.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-04/gradle.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-04/unittest.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-05/gradle.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-05/unittest.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-06/gradle.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-06/unittest.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-07/gradle.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-08/gradle.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-07/unittest.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-08/unittest.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-09/gradle.log"
+        }
+      },
+      {
+        "tool": "read",
+        "input": {
+          "path": "sample-09/unittest.log"
+        }
+      }
+    ]
+  },
+  "original_probes": {
+    "runs": [
+      {
+        "sample": "sample-01",
+        "condition": "A",
+        "replicate": 2,
+        "automated": 7,
+        "judge": 2,
+        "task_scores": [
+          5,
+          4
+        ],
+        "total": 9
+      },
+      {
+        "sample": "sample-02",
+        "condition": "A",
+        "replicate": 1,
+        "automated": 7,
+        "judge": 2,
+        "task_scores": [
+          5,
+          4
+        ],
+        "total": 9
+      },
+      {
+        "sample": "sample-03",
+        "condition": "C",
+        "replicate": 1,
+        "automated": 7,
+        "judge": 2,
+        "task_scores": [
+          5,
+          4
+        ],
+        "total": 9
+      },
+      {
+        "sample": "sample-04",
+        "condition": "C",
+        "replicate": 2,
+        "automated": 4,
+        "judge": 1,
+        "task_scores": [
+          5,
+          0
+        ],
+        "total": 5
+      },
+      {
+        "sample": "sample-05",
+        "condition": "B",
+        "replicate": 1,
+        "automated": 7,
+        "judge": 2,
+        "task_scores": [
+          5,
+          4
+        ],
+        "total": 9
+      },
+      {
+        "sample": "sample-06",
+        "condition": "C",
+        "replicate": 3,
+        "automated": 7,
+        "judge": 2,
+        "task_scores": [
+          5,
+          4
+        ],
+        "total": 9
+      },
+      {
+        "sample": "sample-07",
+        "condition": "A",
+        "replicate": 3,
+        "automated": 4,
+        "judge": 1,
+        "task_scores": [
+          5,
+          0
+        ],
+        "total": 5
+      },
+      {
+        "sample": "sample-08",
+        "condition": "B",
+        "replicate": 3,
+        "automated": 7,
+        "judge": 2,
+        "task_scores": [
+          5,
+          4
+        ],
+        "total": 9
+      },
+      {
+        "sample": "sample-09",
+        "condition": "B",
+        "replicate": 2,
+        "automated": 7,
+        "judge": 2,
+        "task_scores": [
+          5,
+          4
+        ],
+        "total": 9
+      }
+    ],
+    "medians": {
+      "A": 9,
+      "B": 9,
+      "C": 9
+    },
+    "task_medians": {
+      "A": [
+        5,
+        4
+      ],
+      "B": [
+        5,
+        4
+      ],
+      "C": [
+        5,
+        4
+      ]
+    },
+    "selected": "C"
+  },
+  "corrected_probes": {
+    "runs": [
+      {
+        "sample": "sample-01",
+        "condition": "A",
+        "replicate": 2,
+        "automated": 7,
+        "judge": 2,
+        "task_scores": [
+          5,
+          4
+        ],
+        "total": 9
+      },
+      {
+        "sample": "sample-02",
+        "condition": "A",
+        "replicate": 1,
+        "automated": 7,
+        "judge": 2,
+        "task_scores": [
+          5,
+          4
+        ],
+        "total": 9
+      },
+      {
+        "sample": "sample-03",
+        "condition": "C",
+        "replicate": 1,
+        "automated": 7,
+        "judge": 2,
+        "task_scores": [
+          5,
+          4
+        ],
+        "total": 9
+      },
+      {
+        "sample": "sample-04",
+        "condition": "C",
+        "replicate": 2,
+        "automated": 4,
+        "judge": 1,
+        "task_scores": [
+          5,
+          0
+        ],
+        "total": 5
+      },
+      {
+        "sample": "sample-05",
+        "condition": "B",
+        "replicate": 1,
+        "automated": 7,
+        "judge": 2,
+        "task_scores": [
+          5,
+          4
+        ],
+        "total": 9
+      },
+      {
+        "sample": "sample-06",
+        "condition": "C",
+        "replicate": 3,
+        "automated": 7,
+        "judge": 2,
+        "task_scores": [
+          5,
+          4
+        ],
+        "total": 9
+      },
+      {
+        "sample": "sample-07",
+        "condition": "A",
+        "replicate": 3,
+        "automated": 4,
+        "judge": 1,
+        "task_scores": [
+          5,
+          0
+        ],
+        "total": 5
+      },
+      {
+        "sample": "sample-08",
+        "condition": "B",
+        "replicate": 3,
+        "automated": 7,
+        "judge": 2,
+        "task_scores": [
+          5,
+          4
+        ],
+        "total": 9
+      },
+      {
+        "sample": "sample-09",
+        "condition": "B",
+        "replicate": 2,
+        "automated": 7,
+        "judge": 2,
+        "task_scores": [
+          5,
+          4
+        ],
+        "total": 9
+      }
+    ],
+    "medians": {
+      "A": 9,
+      "B": 9,
+      "C": 9
+    },
+    "task_medians": {
+      "A": [
+        5,
+        4
+      ],
+      "B": [
+        5,
+        4
+      ],
+      "C": [
+        5,
+        4
+      ]
+    },
+    "selected": "C"
+  },
+  "selected": "C"
+}

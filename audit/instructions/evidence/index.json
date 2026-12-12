@@ -1,0 +1,470 @@
+{
+  "generated_at": "2026-12-12T21:53:18.705684+00:00",
+  "note": "Gzip wrappers preserve the original patch/log/transcript bytes, including meaningful trailing whitespace; decompress to recover original judge inputs.",
+  "files": [
+    {
+      "path": "collection-report.json",
+      "bytes": 10028,
+      "sha256": "c45eb09764cd549831dfd9ee5d3bd62c35ef808e86258d9d1778424cc183cd54"
+    },
+    {
+      "path": "exposure-observer.ts",
+      "bytes": 1546,
+      "sha256": "59e03c27dcb72e346ba16055b44f34c501f5cc43e873f161a6432b83d22cf95b"
+    },
+    {
+      "path": "exposure-replay.jsonl",
+      "bytes": 28026,
+      "sha256": "17747ba1c8b545fb586b78030ac48f483751a926915d42e6c02dd09e22809247"
+    },
+    {
+      "path": "final-checks.log.gz",
+      "bytes": 1113,
+      "sha256": "11d96c453ed44b983ef0206f6347e9299682a8fd43ff9931267caa50595fac5f",
+      "uncompressed_sha256": "2a3e05c79bd5e75daa5510e7e58aea11a4b84ae80f9ab8c0cd1c030ee9a2700d"
+    },
+    {
+      "path": "final-probes.json",
+      "bytes": 769,
+      "sha256": "9dae4206463ed2cd797448f0e5136f0a24d03f9904efd934f0b0e00114db8de9"
+    },
+    {
+      "path": "final-tooling.log.gz",
+      "bytes": 1379,
+      "sha256": "88deae6f5abe7d18d4a4a7c497acd77db7cd903f409df2c669240e2fcfddc7cd",
+      "uncompressed_sha256": "f4bd5cdfb24dcf197ae90bf16e13b9322bf78705edc4f1d0b55b0bab9c8f5e90"
+    },
+    {
+      "path": "judge-freeze.json",
+      "bytes": 3163,
+      "sha256": "015be4e21332055b7635169161bb3b64ca221dbe86ad6456ef42c3ee92831038"
+    },
+    {
+      "path": "judge-grades.json",
+      "bytes": 6932,
+      "sha256": "a273842e2fc7fe83eb34b41917f7dc9f10053a6f090ddc704fbf23d7275f0023"
+    },
+    {
+      "path": "judge-input.json",
+      "bytes": 2727,
+      "sha256": "eb867479c0143b12f6d69dc64dcb7dad99a5d1424817b88605d567739bb3700e"
+    },
+    {
+      "path": "judge-transcript.json.gz",
+      "bytes": 34617,
+      "sha256": "d9150147df97711e73a06ff2be36d45bdd59979eda0f5dd2a2b0d3a68afe88f1",
+      "uncompressed_sha256": "9325fb539c68eb3cc9a3328aa08cbb9dfe7c2299276a68019ed06408283f7c7a"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 18318,
+      "sha256": "95d812d56285a11f814e67cb849f34a9ef557bec365fa74122e495368cd46c81"
+    },
+    {
+      "path": "sample-01/build-report.json",
+      "bytes": 727,
+      "sha256": "87930449016ee15806dbc9f49c3ac23aecf46ae6072fd912ef6afe0542766552"
+    },
+    {
+      "path": "sample-01/code.diff.gz",
+      "bytes": 2241,
+      "sha256": "37c4a2616fe8fe9f6f717dde0b09dad4a86aa69b53e86f77b646ccb673e105d0",
+      "uncompressed_sha256": "e7bf66ec340251243487442329575ecbfd7b25ebb4c4d9818071d64fb2886b8a"
+    },
+    {
+      "path": "sample-01/gradle.log.gz",
+      "bytes": 851,
+      "sha256": "a0cd885bf1a89a0bd0ae65f2bb8f8b8abc8ba726ff630e56d8c7accc9a111cc7",
+      "uncompressed_sha256": "16fc3624d6023316bae3dbb16bad1389d4bd65d14a1ccf2832859caa38c0b6e2"
+    },
+    {
+      "path": "sample-01/probe.corrected.json",
+      "bytes": 1832,
+      "sha256": "2bfd19b82faeaaf64ecce50afa962f3cdbcb894a3c29e1eaf3f275c4dd39010c"
+    },
+    {
+      "path": "sample-01/probe.json",
+      "bytes": 1832,
+      "sha256": "5f1cdf1aaa29a157510a7fa688bb95602f5adea9c252b5b25618d9f40846e45e"
+    },
+    {
+      "path": "sample-01/source.tar.gz",
+      "bytes": 406951,
+      "sha256": "9ce3750ff67fa3fbee8d30f9d7245e7bb1ba6995a286dca695cc91a85bcde5e7"
+    },
+    {
+      "path": "sample-01/unittest.log.gz",
+      "bytes": 54,
+      "sha256": "a422fd713f9bb43bdae1ecf2b4569ae54e56118c5007796157062f793f66ff97",
+      "uncompressed_sha256": "90901efce30e4fe3083fbd06b0ffcfa7484de8863c0aedcfc2721498464e8fd8"
+    },
+    {
+      "path": "sample-02/build-report.json",
+      "bytes": 727,
+      "sha256": "8f527f9823b7344c0d2936a3dbf84046c9f4072c02b0e56210c8a4b1aeaa9089"
+    },
+    {
+      "path": "sample-02/code.diff.gz",
+      "bytes": 2694,
+      "sha256": "fffaefb3fafcaea192b6521a74739d31fdca6c0c373785241b953c0c20e2a48f",
+      "uncompressed_sha256": "c9713030b088240bc84ff437847615409022c36df31f90f641e204b40b995c84"
+    },
+    {
+      "path": "sample-02/gradle.log.gz",
+      "bytes": 863,
+      "sha256": "38a8bdf32df4a0610a2cb98a74b144f49f91f30763df0f096ad9d28830f0c07d",
+      "uncompressed_sha256": "53c57bcd619520c836b629739081f68b34a7682e9e83facf1b085ca8af3a0fd5"
+    },
+    {
+      "path": "sample-02/probe.corrected.json",
+      "bytes": 1832,
+      "sha256": "5f1cdf1aaa29a157510a7fa688bb95602f5adea9c252b5b25618d9f40846e45e"
+    },
+    {
+      "path": "sample-02/probe.json",
+      "bytes": 1832,
+      "sha256": "5f1cdf1aaa29a157510a7fa688bb95602f5adea9c252b5b25618d9f40846e45e"
+    },
+    {
+      "path": "sample-02/source.tar.gz",
+      "bytes": 407370,
+      "sha256": "f4a654a3f2b8821cca4791152fb303e1bce6d6035a8d0cc7e7c749744b54ef88"
+    },
+    {
+      "path": "sample-02/unittest.log.gz",
+      "bytes": 55,
+      "sha256": "13aa4722e0b828602676028dbf1c70187a5b11e596fcd4215ae4506ef63bf190",
+      "uncompressed_sha256": "9b19741ff3b610fc475274585dd633f9a7714e44db371913a6bf2c55b0916b0b"
+    },
+    {
+      "path": "sample-03/build-report.json",
+      "bytes": 727,
+      "sha256": "ae2d72ad43428ff647cd91e9d4910cc93ecf7af39923a61f54cb2da433c7478b"
+    },
+    {
+      "path": "sample-03/code.diff.gz",
+      "bytes": 2542,
+      "sha256": "4d5332917d770033556cbbfe343f07d433217febf95c60839e81a1c9363a0326",
+      "uncompressed_sha256": "a9bc88a705b5931cfb1309dfdeb5b26be419c37a2531aeeee3f5bd15c5f8cd25"
+    },
+    {
+      "path": "sample-03/gradle.log.gz",
+      "bytes": 851,
+      "sha256": "6f483bdc5b468ca64405dfa1266900cba2c0213c19c6778b2b843b18cf9c2549",
+      "uncompressed_sha256": "a93617a974c45bbf96ec7549af3dd98017d714a19f570c29a55523819feb318a"
+    },
+    {
+      "path": "sample-03/probe.corrected.json",
+      "bytes": 1845,
+      "sha256": "c67415ff0a9c268f8a91d7200f1746db6186f61d623b91460d98c2386f46cf67"
+    },
+    {
+      "path": "sample-03/probe.json",
+      "bytes": 1845,
+      "sha256": "2c2f4ee730e071b1ec7841e88fe751fad76ff979785eefead9f07aec70fc78e9"
+    },
+    {
+      "path": "sample-03/source.tar.gz",
+      "bytes": 407094,
+      "sha256": "66b2a4603a5de71127ff57c05094a3da5add002478329558a8be3574ca529a11"
+    },
+    {
+      "path": "sample-03/unittest.log.gz",
+      "bytes": 55,
+      "sha256": "80d16e73044896f1ed94f06fc9958e9bf5cea98078d00ca1d750d93574e37704",
+      "uncompressed_sha256": "1beb6979e23b42c68b25206dc47bfdbf86d457e5f03bd3b71fa3aa4abf91fbcb"
+    },
+    {
+      "path": "sample-04/build-report.json",
+      "bytes": 727,
+      "sha256": "ceec80f1f91091eaa7eca85e1c49135f61fb7d8675b5038a037f5425b1e1b1e4"
+    },
+    {
+      "path": "sample-04/code.diff.gz",
+      "bytes": 1954,
+      "sha256": "ced0ba53321503367a9b6aaf117af13cb473839427165e11486379d5233caece",
+      "uncompressed_sha256": "a4715c1604d10f6584a9cd16a878ce6f421013f2fb3342ca429f118d23ff1330"
+    },
+    {
+      "path": "sample-04/gradle.log.gz",
+      "bytes": 626,
+      "sha256": "3d7fe5d8b61245efb5dd5b50d5174ff90fa241954fe077299535baa3a1cc0368",
+      "uncompressed_sha256": "cedbdc3a072e4fa7ad0b705174c0f6a815230608fbc2c4ec11dc680c0cbba2d7"
+    },
+    {
+      "path": "sample-04/probe.corrected.json",
+      "bytes": 4682,
+      "sha256": "c19db93acc1e34cfd48ebdb0623f7386f36499884cc461406276a27b92757ee7"
+    },
+    {
+      "path": "sample-04/probe.json",
+      "bytes": 4842,
+      "sha256": "0f1fe24ab3b02ce0143ef6cdaefb829944e9cc90d570e60cdc1d0b23171ce616"
+    },
+    {
+      "path": "sample-04/source.tar.gz",
+      "bytes": 406622,
+      "sha256": "9ec456915258a256e94e6730f8f9fbc00fd98b9875f31cf2ecaf9cd4bbfb9c6d"
+    },
+    {
+      "path": "sample-04/unittest.log.gz",
+      "bytes": 54,
+      "sha256": "b175b55ff48284442f94aeda28bdde885aecadfe8a17e90b0038be84ba1c8dda",
+      "uncompressed_sha256": "cd27ad1812e047f8a44bb28b1a739018c5278da33620da26a8856cff869fd46e"
+    },
+    {
+      "path": "sample-05/build-report.json",
+      "bytes": 727,
+      "sha256": "dee18fd5c82dc424556016b24189e2c8fc01db5f265857e9b947be1c3db85823"
+    },
+    {
+      "path": "sample-05/code.diff.gz",
+      "bytes": 2207,
+      "sha256": "522dea622087128081ab165f8282973a939576db512327e3bae85967cb419829",
+      "uncompressed_sha256": "df8c0cac117978ef493c79aea346bc4ed1f9b3bb103da6c3a2ff51b6f8dd6c89"
+    },
+    {
+      "path": "sample-05/gradle.log.gz",
+      "bytes": 863,
+      "sha256": "418c35af1d1407c45cb457d16d5738f119229e790a2e891ba8982f7ee62badd7",
+      "uncompressed_sha256": "8899186db40cd6157063e77f03b84e94225f1d2f581a9e2bd58ea8d9bb2235c8"
+    },
+    {
+      "path": "sample-05/probe.corrected.json",
+      "bytes": 1736,
+      "sha256": "84d4ac4983ff5a806402e1ded73a9e5ade17211fd58f4b0f1302b6035908d6ca"
+    },
+    {
+      "path": "sample-05/probe.json",
+      "bytes": 1908,
+      "sha256": "561e405d1f56c5026366b033854a1247bbd590fc15f169f85e486c614cde9bff"
+    },
+    {
+      "path": "sample-05/source.tar.gz",
+      "bytes": 407032,
+      "sha256": "040a0ed96ce67e4c32151959ced51b4e13a60508a7de1f53d89c3eca9f749111"
+    },
+    {
+      "path": "sample-05/unittest.log.gz",
+      "bytes": 55,
+      "sha256": "9e6dd5fe12c933555f42a38ca6f897a56c8b14ed6795a7580efc9b8a263a953b",
+      "uncompressed_sha256": "d1583f7eb9d97eca91497655e9ed7b2b1ca342fd518a4dfc9583aeec040f683e"
+    },
+    {
+      "path": "sample-06/build-report.json",
+      "bytes": 727,
+      "sha256": "cb4c8ebc6a96e7dafb39a867b01a42f1d5ae132078d8bbb24c8566bb8c2f2c2a"
+    },
+    {
+      "path": "sample-06/code.diff.gz",
+      "bytes": 2699,
+      "sha256": "7175021d7b05b5c16a35912c25b444f0b3a1ece811f9780c8d695899f4d1bf8b",
+      "uncompressed_sha256": "1343754987495a4cdc17e2738964dedd43b059ad7652415859109a0a38147661"
+    },
+    {
+      "path": "sample-06/gradle.log.gz",
+      "bytes": 863,
+      "sha256": "883bc61ec360fdb9ac5eab14e319f29192afe3a3eaad341f75a3a90eaed96578",
+      "uncompressed_sha256": "2597a2fd9d0de354cd66ef5689481797e174fb25183f756f4ccbb142018f90c9"
+    },
+    {
+      "path": "sample-06/probe.corrected.json",
+      "bytes": 1772,
+      "sha256": "4715a8ce7815c6a4bd726e13189934db0d49bda9b7c050e539fa8dfe4584d2cc"
+    },
+    {
+      "path": "sample-06/probe.json",
+      "bytes": 1772,
+      "sha256": "4715a8ce7815c6a4bd726e13189934db0d49bda9b7c050e539fa8dfe4584d2cc"
+    },
+    {
+      "path": "sample-06/source.tar.gz",
+      "bytes": 407395,
+      "sha256": "4a9bcf42c95ddf748f80ba02affceb14db13505f9b30175473db56502315cc82"
+    },
+    {
+      "path": "sample-06/unittest.log.gz",
+      "bytes": 55,
+      "sha256": "ab513b63f43c653c07b068efc21a42dce3413aafb7b9db7fa214eb69826cff7b",
+      "uncompressed_sha256": "b17b9bcc957016a06b20dadc43b73748d88fc76170cd91e75d0e3c6a6343224f"
+    },
+    {
+      "path": "sample-07/build-report.json",
+      "bytes": 727,
+      "sha256": "f858568579a9a3c0e1a1291ef3d8a9750b141eb33e8edb8723a55ada4ae502d1"
+    },
+    {
+      "path": "sample-07/code.diff.gz",
+      "bytes": 2813,
+      "sha256": "6134c7c9da0890628040a684a6367c38b496ed0c91510d06f2749a1d9c44d16b",
+      "uncompressed_sha256": "d50bc29764ae6b8ea67aeac5b1df546899bfbf64401a20a9ae16cc6977462c74"
+    },
+    {
+      "path": "sample-07/gradle.log.gz",
+      "bytes": 833,
+      "sha256": "80b1f8f2efa767c4470ac774918cc331240c6a4f529b09bd391fcd71c8d92a7a",
+      "uncompressed_sha256": "afba6260ad522526c3fa8dd036ec1ce71421a8a256834dcb9567c4b82ed3ce83"
+    },
+    {
+      "path": "sample-07/probe.corrected.json",
+      "bytes": 6530,
+      "sha256": "e09890de2c03a7db753ace9bf2fb41d62d7fb94e37899bd32d54b2aee66f4e41"
+    },
+    {
+      "path": "sample-07/probe.json",
+      "bytes": 6974,
+      "sha256": "f840ee1d30cf1307386a130e169c3c72d72974fbf5121b0297aae988ea00b86f"
+    },
+    {
+      "path": "sample-07/source.tar.gz",
+      "bytes": 407536,
+      "sha256": "a11ba64cddbd3dae052b0fe387e697bb1bcdb50e9164308e2ce49c622150fbfd"
+    },
+    {
+      "path": "sample-07/unittest.log.gz",
+      "bytes": 55,
+      "sha256": "a107c67a2a8b9316923407b53c904533a35305e278afd5ba4f28c49600d18a46",
+      "uncompressed_sha256": "ff1239d602e7a6b44c6f81a2755039b0759b7705f8df32df7224383bea6df624"
+    },
+    {
+      "path": "sample-08/build-report.json",
+      "bytes": 728,
+      "sha256": "c156153a05ede316a4f2fc7686116346fd28c784576924cb84bc0dc5b794e16b"
+    },
+    {
+      "path": "sample-08/code.diff.gz",
+      "bytes": 1888,
+      "sha256": "03655902bd6395bc9673fe2a4325552bb10af322edf8b145bcf86a433780d5bd",
+      "uncompressed_sha256": "6fe6ac3db9de22db24fc364f51a51f50ffcfc59cfc2d7c15af55c949f399ea7c"
+    },
+    {
+      "path": "sample-08/gradle.log.gz",
+      "bytes": 1067,
+      "sha256": "0fdd590b156114a838adadb040008fc2307e6f5f322e9c0dd8ceaa7f183ca4bf",
+      "uncompressed_sha256": "26a2dd3a08cb8a457158d719e2c5e7aba2600b26ddc6a2b373d71af848a63540"
+    },
+    {
+      "path": "sample-08/probe.corrected.json",
+      "bytes": 2143,
+      "sha256": "52be51d1c37f67728e9356bae20d9279f216230fe31d350a3b3e6bd1361b200c"
+    },
+    {
+      "path": "sample-08/probe.json",
+      "bytes": 2340,
+      "sha256": "6ed48bf7122f65bbbe9a1bb46e49ffc3a26f14c3f64c4ef9c2f05f260af7777d"
+    },
+    {
+      "path": "sample-08/source.tar.gz",
+      "bytes": 406600,
+      "sha256": "37f2845605d2b260500404fa998d60190f4978e7e093c1fbcfe79af238b6376b"
+    },
+    {
+      "path": "sample-08/unittest.log.gz",
+      "bytes": 370,
+      "sha256": "4a4fec585c0f4910c6d7d7e8f2d0ada336bf189fefed73e68fcb189b864b0eca",
+      "uncompressed_sha256": "df711f4232542596c216a9c6f6d7666714b8a2d6fd80dca537c615673423ee8a"
+    },
+    {
+      "path": "sample-09/build-report.json",
+      "bytes": 727,
+      "sha256": "d547289ba3faf5d22bacb2c4b425366313c5a35884a7dba3a8cb9d709aa82e21"
+    },
+    {
+      "path": "sample-09/code.diff.gz",
+      "bytes": 2736,
+      "sha256": "c1222d60c0e34fd0847dd3e3d110c3bf75641aadf588eb0b8c56fbfcbdcb4995",
+      "uncompressed_sha256": "d7c245af2eda6cdbcd333668135f9202d9287bf48b423165806b914cdfc0e65b"
+    },
+    {
+      "path": "sample-09/gradle.log.gz",
+      "bytes": 863,
+      "sha256": "f2e12a456540b9fbf6be8a4056ded60272b96e628a6a64b7e369592540eb123c",
+      "uncompressed_sha256": "1a625ca39af4750a4580a0d10f95c35ffc602089456fa0ed3ffdfbecd68e31f5"
+    },
+    {
+      "path": "sample-09/probe.corrected.json",
+      "bytes": 1834,
+      "sha256": "68e671601adcfd5411d9036929e4392f49036d43c2f5634d434e929bbb4783d1"
+    },
+    {
+      "path": "sample-09/probe.json",
+      "bytes": 1834,
+      "sha256": "6c283cf756fffa99bec0626784df72f8639b8d389e713990cbef8bb51f518bb0"
+    },
+    {
+      "path": "sample-09/source.tar.gz",
+      "bytes": 407231,
+      "sha256": "aeea31e4a20bc005a50fd121aaf5735384d820f2784f881e52fad125bbedbf94"
+    },
+    {
+      "path": "sample-09/unittest.log.gz",
+      "bytes": 55,
+      "sha256": "d7c1f87c790a2179ec257decaa4c9ccbef322530022ae4c29e458d699ec161ab",
+      "uncompressed_sha256": "27f1c26f106b09ad9b40e931643d32064a39e0d0fa7503bdbc869baaba330064"
+    },
+    {
+      "path": "transcript-audit.json",
+      "bytes": 102839,
+      "sha256": "d6ddf447c462f9cd3982024eb8dc158c30eeb890d6cb1d6bf0fab3249bae6338"
+    },
+    {
+      "path": "transcript-sample-01.json.gz",
+      "bytes": 42070,
+      "sha256": "a7e47bc3595d7dbf740118c7ab1b2ac66eb11527ea03ffbae417b37ae1bf4bfd",
+      "uncompressed_sha256": "3885a3f0898059627d85d042ff42c730a8494e3e56cc50476a35c5e5bfb64b8c"
+    },
+    {
+      "path": "transcript-sample-02.json.gz",
+      "bytes": 57472,
+      "sha256": "944a0e2fb1784970e3b570b81273909803acc26b99d42b932f16aab81eb5321e",
+      "uncompressed_sha256": "2d6618b0ba5ffe798e36c0a37472afc970992a09162e33af96333ac69bcb66ec"
+    },
+    {
+      "path": "transcript-sample-03.json.gz",
+      "bytes": 68964,
+      "sha256": "02e48b294229f6a54d24453e9019182f98d002a13b3d1ae19a19fe753a1e4aeb",
+      "uncompressed_sha256": "2607e8fec4743c35cef91e67e020d96d44de470619d301c76442d58b33aa52fe"
+    },
+    {
+      "path": "transcript-sample-04.json.gz",
+      "bytes": 54016,
+      "sha256": "6e2a83638458b905342b55f50e791feece574e40eec2f96c6a4e815ed6f4b955",
+      "uncompressed_sha256": "2878b29cebf4c5717ea8981804ffd62b66d3cf8dc2808b3aaf2d5d7e5f8f927c"
+    },
+    {
+      "path": "transcript-sample-05.json.gz",
+      "bytes": 21226,
+      "sha256": "55ae4f6e53dcfdc359c03d9cf89f69f0103ed64140e916dee942ba1cf99c8e2b",
+      "uncompressed_sha256": "d195ecb6d8e7aa0390097666f0f40d40a1e988488846825b6bd1b3731d15d718"
+    },
+    {
+      "path": "transcript-sample-06.json.gz",
+      "bytes": 88572,
+      "sha256": "1515e9fd20856fc17c6eb255e7220cd9905807a17633e280f7a905a2eb0268a9",
+      "uncompressed_sha256": "a9306a217707df23a01b9d0e5ab53395f429ae97e5e632d6bb5b102c04a52b8b"
+    },
+    {
+      "path": "transcript-sample-07.json.gz",
+      "bytes": 53857,
+      "sha256": "1c25648e7707908f5a6ab47186140e47f127a2fcc6ccfbff28689ab5ceda5362",
+      "uncompressed_sha256": "6d3add8c4ae29eb3dcf3a449e2bf7ef0910462cfd42e550216a88e5a50856cc0"
+    },
+    {
+      "path": "transcript-sample-08.json.gz",
+      "bytes": 39065,
+      "sha256": "5ba259cf83e5b694e28b8ed0125d4c2ace37c0f7989a3a1d4cbcd08db56fd9ad",
+      "uncompressed_sha256": "b31ac0541b4f046be883df61362b50540b115a4e5c32fddbd1fe5928294123ca"
+    },
+    {
+      "path": "transcript-sample-09.json.gz",
+      "bytes": 30696,
+      "sha256": "3e14ecdb9b7bdba46c66515f460ad7ce39cb051f017588f585626c269c28e395",
+      "uncompressed_sha256": "f6b5dc65a72d8323b0022165beada2e7fffb46b6ff7394e19c26252e9460a623"
+    },
+    {
+      "path": "worker-config.json",
+      "bytes": 4048,
+      "sha256": "b127af6c01614ee69b70b00ff3abac446f583db62b97920d2cd6e78df8bca6e0"
+    }
+  ]
+}

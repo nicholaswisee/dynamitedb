@@ -6,12 +6,18 @@ from pathlib import Path
 from unittest.mock import patch
 
 try:
-    from scripts.probe_instruction_tasks import gradle_probes, hook_probes, run_hook
+    from scripts.probe_instruction_tasks import gradle_probes, hook_probes, run_hook, source_probe
 except ModuleNotFoundError:
-    from probe_instruction_tasks import gradle_probes, hook_probes, run_hook
+    from probe_instruction_tasks import gradle_probes, hook_probes, run_hook, source_probe
 
 
 class InstructionProbeTests(unittest.TestCase):
+    def test_import_probes_are_outside_the_class_and_fields_are_inside(self):
+        code = source_probe("import static java.lang.Math.abs;")
+        self.assertLess(code.index("import "), code.index("class Probe"))
+        code = source_probe("java.lang.String value;")
+        self.assertGreater(code.index("java.lang.String"), code.index("class Probe {"))
+
     def test_hook_probe_expected_baseline_scores(self):
         with tempfile.TemporaryDirectory(prefix="instruction-probe-baseline-") as directory:
             hook = Path(directory) / ".githooks/commit-msg"

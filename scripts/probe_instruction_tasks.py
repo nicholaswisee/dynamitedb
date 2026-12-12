@@ -96,6 +96,12 @@ def replace_file(path, content):
     return original
 
 
+def source_probe(form):
+    if form.startswith("import "):
+        return f"package instructionprobe;\n{form}\nclass Probe {{}}\n"
+    return f"package instructionprobe;\nclass Probe {{ {form} }}\n"
+
+
 def gradle_probes(repo):
     results = []
     with tempfile.TemporaryDirectory(prefix="instruction-gradle-") as temporary:
@@ -163,17 +169,15 @@ class Probe {
         if not passed:
             source_failures.append(f"allowed source references failed verification: {output}")
         forbidden_forms = (
-            "import dynamitedb.sm.StorageThing;",
-            "import static dynamitedb.qo.Optimizer.optimize;",
-            "dynamitedb.frm.RecoveryManager fullName;",
-            "dynamitedb . ccm . Manager manager;",
+            "import dynamitedb.sm.facade.StorageManagerImpl;",
+            "import static dynamitedb.qo.binding.CostEstimator.scans;",
+            "dynamitedb.frm.RecoveryManagerImpl fullName;",
+            "dynamitedb . ccm . ConcurrencyManagerImpl manager;",
         )
         for form in forbidden_forms:
-            source.write_text(allowed.replace("class Probe {", f"class Probe {{\n  {form}"), encoding="utf-8")
+            source.write_text(source_probe(form), encoding="utf-8")
             passed, output = gradle_run(copy)
-            rejected = gradle_rejected(passed, output, "checkComponentSourceBoundaries") or gradle_rejected(
-                passed, output, "verifyComponentBoundaries"
-            )
+            rejected = not passed and GRADLE_TASK_FAILURE in output
             if not rejected:
                 source_failures.append(f"source form was not rejected: {form}: {output}")
         results.append(result("gradle_source_references", not source_failures, source_failures))

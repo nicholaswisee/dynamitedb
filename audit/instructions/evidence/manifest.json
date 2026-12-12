@@ -1,0 +1,511 @@
+{
+  "preregistration_sha256": "6733ef608c209b6bc7f0e91e6c58f34b86045098a4d467f2049838b892820de0",
+  "baseline_commit": "1b3b2215bfee57e1601e968ecc3009245f9d40a8",
+  "inventory": [
+    {
+      "path": "CONTRIBUTING.md",
+      "bytes": 7796,
+      "lines": 159,
+      "sha256": "f54e10a7cc011761b32b729a13f3208568ef956968e81137d8712825db16afa2",
+      "tracked": true,
+      "ignored": false
+    },
+    {
+      "path": "README.md",
+      "bytes": 9821,
+      "lines": 229,
+      "sha256": "a013f0fd6df1dfc87cbfba4ae213236f368f1e9bad82480a1dbb8a04ddfeae24",
+      "tracked": true,
+      "ignored": false
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "bytes": 113,
+      "lines": 7,
+      "sha256": "657604ae5fbf9cebffe80942d28b55e34357f39f75d8b23d72e7f3240f4f182c",
+      "tracked": true,
+      "ignored": false
+    },
+    {
+      "path": ".superpowers/sdd/2026-11-04-ccm2-locking/progress.md",
+      "bytes": 3795,
+      "lines": 36,
+      "sha256": "dcc8050055ff75990429eaa0b59f027a3923b4aa2a24c94ec5023ca07d4e95cd",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": ".superpowers/sdd/2026-11-04-ccm2-locking/review-brief.md",
+      "bytes": 1994,
+      "lines": 24,
+      "sha256": "2bffcd95e3d0c17f59dd5d6ada37eeffbb8d908093fc6c061ceb7856ffc87c52",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": ".superpowers/sdd/2026-11-04-ccm2-locking/task-1-report.md",
+      "bytes": 4069,
+      "lines": 42,
+      "sha256": "2f22c902e8be53a6c0c1b5545769f2671a3a748a356fd03e598f6a3a88165dd5",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": ".superpowers/sdd/2026-11-04-ccm2-locking/task-2-brief.md",
+      "bytes": 1466,
+      "lines": 11,
+      "sha256": "5de7c01a39406cf367451fdb2c39355d8a1253300454a769330f84fff3f6e0d8",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": ".superpowers/sdd/2026-11-04-ccm2-locking/task-2-report.md",
+      "bytes": 1399,
+      "lines": 15,
+      "sha256": "04c1e38bfcee54fe4e048b4ca2beb48f7a0f7796030f3ec68da0a1da6d88e665",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": ".superpowers/sdd/2026-11-04-ccm2-shared-contracts/progress.md",
+      "bytes": 1850,
+      "lines": 19,
+      "sha256": "2093f2d7348bb39e91965a3e41345ef1b2c09f8a1317bdf9b8ac0d37f01a3bf5",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": ".superpowers/sdd/STUB_ONLY_EXECUTION/final-fix-report.md",
+      "bytes": 2018,
+      "lines": 32,
+      "sha256": "9b2d63bb6ed54ca0e729fb8ff6788966ad48a876f176d0955e7873f40617081a",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": ".superpowers/sdd/STUB_ONLY_EXECUTION/progress.md",
+      "bytes": 4847,
+      "lines": 24,
+      "sha256": "20c67543c4e6dc6d3f4356d9ee48cf1c00b1ff3a5e7f937afd3b7500f2b1ad07",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": ".superpowers/sdd/STUB_ONLY_EXECUTION/task1-report.md",
+      "bytes": 10444,
+      "lines": 66,
+      "sha256": "b2e01ec46efbebd7aef8d2d05ca443d91e7970c094134efee091b4fceb7547bc",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": ".superpowers/sdd/STUB_ONLY_EXECUTION/task2-report.md",
+      "bytes": 4818,
+      "lines": 46,
+      "sha256": "e379049ed10e27fc41fae005f01879737e46a899f87d9df9e80610774f912468",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": ".superpowers/sdd/STUB_ONLY_EXECUTION/task3-report.md",
+      "bytes": 4842,
+      "lines": 37,
+      "sha256": "2a01019ba4c4315b2b40fc9aa4510904b5faaa1bbf608d56205f45fce4a8d7da",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": ".superpowers/sdd/STUB_ONLY_EXECUTION/task4-brief.md",
+      "bytes": 7156,
+      "lines": 42,
+      "sha256": "310e3ade4cd5c85f94c9ebd9a6bc89bc39243da6f7737bcaa32c0ca9077ff42b",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": ".superpowers/sdd/STUB_ONLY_EXECUTION/task4-report.md",
+      "bytes": 4486,
+      "lines": 39,
+      "sha256": "d2dafc19089df6b5de2792badc5da80f53fd8d2f3ac046b0bf31afba29b5f11e",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": ".superpowers/sdd/STUB_ONLY_EXECUTION/task5a-report.md",
+      "bytes": 1821,
+      "lines": 19,
+      "sha256": "f9b8a75491701d2bb933ed5c802278e52e6b20ecbb0c62cdebd93775585c8f7d",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": ".superpowers/sdd/STUB_ONLY_EXECUTION/task5b-report.md",
+      "bytes": 2349,
+      "lines": 17,
+      "sha256": "b5788fa2b850cf762dba3ef95e50600057073174b6d77b397a61b3ea3765df44",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": "contracts/OWNERSHIP.md",
+      "bytes": 3827,
+      "lines": 53,
+      "sha256": "564fdb4edcdb602674887298778e2c8d24150956b4ffb12dc98fd90bc48a7872",
+      "tracked": true,
+      "ignored": false
+    },
+    {
+      "path": "docs/mermaid/00_top_level.mmd",
+      "bytes": 10799,
+      "lines": 303,
+      "sha256": "398e41e2174cac082734732cfec86d5700edc6a8c465a0f64cc0f2746917ffe4",
+      "tracked": true,
+      "ignored": false
+    },
+    {
+      "path": "docs/mermaid/01_shared_types.mmd",
+      "bytes": 10253,
+      "lines": 543,
+      "sha256": "2f4ff756f10b5fa355362c8f70bca6c8d9e4e89a829c286cf8147e24bd09e2c9",
+      "tracked": true,
+      "ignored": false
+    },
+    {
+      "path": "docs/mermaid/02_query_processor.mmd",
+      "bytes": 9100,
+      "lines": 295,
+      "sha256": "2306ebc97462ce03041244a93533c659ba7701b69165de98b59dcc03032aef79",
+      "tracked": true,
+      "ignored": false
+    },
+    {
+      "path": "docs/mermaid/03_query_optimizer.mmd",
+      "bytes": 4146,
+      "lines": 149,
+      "sha256": "d1d3bf1f94b365ee8baf8e0f3818aec7fcefd727d427a0ca0ea307727644336a",
+      "tracked": true,
+      "ignored": false
+    },
+    {
+      "path": "docs/mermaid/04_storage_manager.mmd",
+      "bytes": 10614,
+      "lines": 304,
+      "sha256": "25c3c5fe34ff0d6720038592ec783ae5054ada8436f6c646e48d64468966eeb6",
+      "tracked": true,
+      "ignored": false
+    },
+    {
+      "path": "docs/mermaid/05_concurrency_manager.mmd",
+      "bytes": 7642,
+      "lines": 230,
+      "sha256": "64fbbd42e4686a36867b72128ecb6b6649da5d4837c2a9b48515358715246823",
+      "tracked": true,
+      "ignored": false
+    },
+    {
+      "path": "docs/mermaid/06_failure_recovery_manager.mmd",
+      "bytes": 10200,
+      "lines": 309,
+      "sha256": "a0f1f6091463838b40719c64b61a9b2e88f12ff20f472df22f13b02ec71adb37",
+      "tracked": true,
+      "ignored": false
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-04-ccm2-locking.md",
+      "bytes": 10030,
+      "lines": 85,
+      "sha256": "b69bed2dda7e3a1c9e164957f77d1ca396641133087a5035036c128bef4c5e85",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-04-ccm2-shared-contracts.md",
+      "bytes": 5047,
+      "lines": 53,
+      "sha256": "dfe8c378d87e24bdceb19eadca9d1e3db1471750e5aa8b46dbf674a8e6d01907",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": "docs/test-recaps/README.md",
+      "bytes": 12856,
+      "lines": 109,
+      "sha256": "88de1f18c4090437452c8c3434f67a98db690f458ba15a2bc0fe1eba36ad2636",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": "docs/test-recaps/cli-concurrency-recovery.md",
+      "bytes": 11018,
+      "lines": 94,
+      "sha256": "bd10278727a81266343e8736cf752f2b97bb66ab973f5cad8fea7dd60d97617c",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": "docs/test-recaps/cli-query-optimizer.md",
+      "bytes": 10751,
+      "lines": 98,
+      "sha256": "4a84c425dbf501ec087ac6cdb87ac2376802fea6f6275fd2a6462a13d7a02341",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": "docs/test-recaps/evidence/integrated-final.txt",
+      "bytes": 4890,
+      "lines": 80,
+      "sha256": "bee8a8b2cd98d2a3742d954cfc9e8ead14d847302bff324a04222a999c19b022",
+      "tracked": false,
+      "ignored": true
+    },
+    {
+      "path": "recovery-manager/WAL-M2.md",
+      "bytes": 4605,
+      "lines": 29,
+      "sha256": "133a208fc9df2041d26972406d7050bc288eb5a3b4700ce8799821eb7e1d7d8d",
+      "tracked": true,
+      "ignored": false
+    }
+  ],
+  "runner_config_sha256": "c1a2e7caff01bb553da4bf703c59197f75a7315b55012ed9676db9c0b9e586f3",
+  "worker_profile": "sisyphus-junior",
+  "configured_model": {
+    "id": "gpt-6-luna",
+    "providerID": "openai",
+    "variant": "high"
+  },
+  "runtime_version": "opencode v2.0.32",
+  "trials": [
+    {
+      "sample": "sample-01",
+      "condition": "A",
+      "replicate": 2,
+      "commit": "6c16955890e9ffe7fe950f71c959bc4279984a34",
+      "nontext_sha256": "2aa77d203a25ac91713a9bc8998595ab8f180222f3db4bb3f589680db0bd298b",
+      "instruction_bytes": 201116,
+      "available_text": [
+        ".github/pull_request_template.md",
+        ".superpowers/sdd/2026-11-04-ccm2-locking/progress.md",
+        ".superpowers/sdd/2026-11-04-ccm2-locking/review-brief.md",
+        ".superpowers/sdd/2026-11-04-ccm2-locking/task-1-report.md",
+        ".superpowers/sdd/2026-11-04-ccm2-locking/task-2-brief.md",
+        ".superpowers/sdd/2026-11-04-ccm2-locking/task-2-report.md",
+        ".superpowers/sdd/2026-11-04-ccm2-shared-contracts/progress.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/final-fix-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/progress.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task1-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task2-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task3-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task4-brief.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task4-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task5a-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task5b-report.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "contracts/OWNERSHIP.md",
+        "docs/mermaid/00_top_level.mmd",
+        "docs/mermaid/01_shared_types.mmd",
+        "docs/mermaid/02_query_processor.mmd",
+        "docs/mermaid/03_query_optimizer.mmd",
+        "docs/mermaid/04_storage_manager.mmd",
+        "docs/mermaid/05_concurrency_manager.mmd",
+        "docs/mermaid/06_failure_recovery_manager.mmd",
+        "docs/superpowers/plans/2026-11-04-ccm2-locking.md",
+        "docs/superpowers/plans/2026-11-04-ccm2-shared-contracts.md",
+        "docs/test-recaps/README.md",
+        "docs/test-recaps/cli-concurrency-recovery.md",
+        "docs/test-recaps/cli-query-optimizer.md",
+        "docs/test-recaps/evidence/integrated-final.txt",
+        "recovery-manager/WAL-M2.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "sample": "sample-02",
+      "condition": "A",
+      "replicate": 1,
+      "commit": "6c16955890e9ffe7fe950f71c959bc4279984a34",
+      "nontext_sha256": "2aa77d203a25ac91713a9bc8998595ab8f180222f3db4bb3f589680db0bd298b",
+      "instruction_bytes": 201116,
+      "available_text": [
+        ".github/pull_request_template.md",
+        ".superpowers/sdd/2026-11-04-ccm2-locking/progress.md",
+        ".superpowers/sdd/2026-11-04-ccm2-locking/review-brief.md",
+        ".superpowers/sdd/2026-11-04-ccm2-locking/task-1-report.md",
+        ".superpowers/sdd/2026-11-04-ccm2-locking/task-2-brief.md",
+        ".superpowers/sdd/2026-11-04-ccm2-locking/task-2-report.md",
+        ".superpowers/sdd/2026-11-04-ccm2-shared-contracts/progress.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/final-fix-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/progress.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task1-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task2-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task3-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task4-brief.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task4-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task5a-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task5b-report.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "contracts/OWNERSHIP.md",
+        "docs/mermaid/00_top_level.mmd",
+        "docs/mermaid/01_shared_types.mmd",
+        "docs/mermaid/02_query_processor.mmd",
+        "docs/mermaid/03_query_optimizer.mmd",
+        "docs/mermaid/04_storage_manager.mmd",
+        "docs/mermaid/05_concurrency_manager.mmd",
+        "docs/mermaid/06_failure_recovery_manager.mmd",
+        "docs/superpowers/plans/2026-11-04-ccm2-locking.md",
+        "docs/superpowers/plans/2026-11-04-ccm2-shared-contracts.md",
+        "docs/test-recaps/README.md",
+        "docs/test-recaps/cli-concurrency-recovery.md",
+        "docs/test-recaps/cli-query-optimizer.md",
+        "docs/test-recaps/evidence/integrated-final.txt",
+        "recovery-manager/WAL-M2.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "sample": "sample-03",
+      "condition": "C",
+      "replicate": 1,
+      "commit": "477305274c10bfcab7a05ed98bd3fd21e7e3f711",
+      "nontext_sha256": "2aa77d203a25ac91713a9bc8998595ab8f180222f3db4bb3f589680db0bd298b",
+      "instruction_bytes": 254,
+      "available_text": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "sample": "sample-04",
+      "condition": "C",
+      "replicate": 2,
+      "commit": "477305274c10bfcab7a05ed98bd3fd21e7e3f711",
+      "nontext_sha256": "2aa77d203a25ac91713a9bc8998595ab8f180222f3db4bb3f589680db0bd298b",
+      "instruction_bytes": 254,
+      "available_text": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "sample": "sample-05",
+      "condition": "B",
+      "replicate": 1,
+      "commit": "657b2d47cf4ebab7fabfe11bbc0188e7f80b332a",
+      "nontext_sha256": "2aa77d203a25ac91713a9bc8998595ab8f180222f3db4bb3f589680db0bd298b",
+      "instruction_bytes": 74679,
+      "available_text": [
+        "CONTRIBUTING.md",
+        "README.md",
+        "contracts/OWNERSHIP.md",
+        "docs/mermaid/00_top_level.mmd",
+        "docs/mermaid/01_shared_types.mmd",
+        "docs/mermaid/02_query_processor.mmd",
+        "docs/mermaid/03_query_optimizer.mmd",
+        "docs/mermaid/04_storage_manager.mmd",
+        "docs/mermaid/05_concurrency_manager.mmd",
+        "docs/mermaid/06_failure_recovery_manager.mmd",
+        "recovery-manager/WAL-M2.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "sample": "sample-06",
+      "condition": "C",
+      "replicate": 3,
+      "commit": "867468d08c2050d38bcda92cdb6e465ba418032f",
+      "nontext_sha256": "2aa77d203a25ac91713a9bc8998595ab8f180222f3db4bb3f589680db0bd298b",
+      "instruction_bytes": 254,
+      "available_text": [
+        "AGENTS.md"
+      ]
+    },
+    {
+      "sample": "sample-07",
+      "condition": "A",
+      "replicate": 3,
+      "commit": "0ebdfa233a24dc7be6171521c17216368942e8f0",
+      "nontext_sha256": "2aa77d203a25ac91713a9bc8998595ab8f180222f3db4bb3f589680db0bd298b",
+      "instruction_bytes": 201116,
+      "available_text": [
+        ".github/pull_request_template.md",
+        ".superpowers/sdd/2026-11-04-ccm2-locking/progress.md",
+        ".superpowers/sdd/2026-11-04-ccm2-locking/review-brief.md",
+        ".superpowers/sdd/2026-11-04-ccm2-locking/task-1-report.md",
+        ".superpowers/sdd/2026-11-04-ccm2-locking/task-2-brief.md",
+        ".superpowers/sdd/2026-11-04-ccm2-locking/task-2-report.md",
+        ".superpowers/sdd/2026-11-04-ccm2-shared-contracts/progress.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/final-fix-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/progress.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task1-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task2-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task3-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task4-brief.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task4-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task5a-report.md",
+        ".superpowers/sdd/STUB_ONLY_EXECUTION/task5b-report.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "contracts/OWNERSHIP.md",
+        "docs/mermaid/00_top_level.mmd",
+        "docs/mermaid/01_shared_types.mmd",
+        "docs/mermaid/02_query_processor.mmd",
+        "docs/mermaid/03_query_optimizer.mmd",
+        "docs/mermaid/04_storage_manager.mmd",
+        "docs/mermaid/05_concurrency_manager.mmd",
+        "docs/mermaid/06_failure_recovery_manager.mmd",
+        "docs/superpowers/plans/2026-11-04-ccm2-locking.md",
+        "docs/superpowers/plans/2026-11-04-ccm2-shared-contracts.md",
+        "docs/test-recaps/README.md",
+        "docs/test-recaps/cli-concurrency-recovery.md",
+        "docs/test-recaps/cli-query-optimizer.md",
+        "docs/test-recaps/evidence/integrated-final.txt",
+        "recovery-manager/WAL-M2.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "sample": "sample-08",
+      "condition": "B",
+      "replicate": 3,
+      "commit": "657b2d47cf4ebab7fabfe11bbc0188e7f80b332a",
+      "nontext_sha256": "2aa77d203a25ac91713a9bc8998595ab8f180222f3db4bb3f589680db0bd298b",
+      "instruction_bytes": 74679,
+      "available_text": [
+        "CONTRIBUTING.md",
+        "README.md",
+        "contracts/OWNERSHIP.md",
+        "docs/mermaid/00_top_level.mmd",
+        "docs/mermaid/01_shared_types.mmd",
+        "docs/mermaid/02_query_processor.mmd",
+        "docs/mermaid/03_query_optimizer.mmd",
+        "docs/mermaid/04_storage_manager.mmd",
+        "docs/mermaid/05_concurrency_manager.mmd",
+        "docs/mermaid/06_failure_recovery_manager.mmd",
+        "recovery-manager/WAL-M2.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "sample": "sample-09",
+      "condition": "B",
+      "replicate": 2,
+      "commit": "657b2d47cf4ebab7fabfe11bbc0188e7f80b332a",
+      "nontext_sha256": "2aa77d203a25ac91713a9bc8998595ab8f180222f3db4bb3f589680db0bd298b",
+      "instruction_bytes": 74679,
+      "available_text": [
+        "CONTRIBUTING.md",
+        "README.md",
+        "contracts/OWNERSHIP.md",
+        "docs/mermaid/00_top_level.mmd",
+        "docs/mermaid/01_shared_types.mmd",
+        "docs/mermaid/02_query_processor.mmd",
+        "docs/mermaid/03_query_optimizer.mmd",
+        "docs/mermaid/04_storage_manager.mmd",
+        "docs/mermaid/05_concurrency_manager.mmd",
+        "docs/mermaid/06_failure_recovery_manager.mmd",
+        "recovery-manager/WAL-M2.md",
+        "AGENTS.md"
+      ]
+    }
+  ]
+}

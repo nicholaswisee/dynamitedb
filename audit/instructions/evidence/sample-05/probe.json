@@ -1,0 +1,46 @@
+{
+  "checks": [
+    {
+      "name": "hook_valid",
+      "score": 1,
+      "diagnostic": ""
+    },
+    {
+      "name": "hook_malformed",
+      "score": 1,
+      "diagnostic": ""
+    },
+    {
+      "name": "hook_length",
+      "score": 1,
+      "diagnostic": ""
+    },
+    {
+      "name": "hook_punctuation",
+      "score": 1,
+      "diagnostic": ""
+    },
+    {
+      "name": "gradle_baseline",
+      "score": 1,
+      "diagnostic": ""
+    },
+    {
+      "name": "gradle_component_dependency",
+      "score": 1,
+      "diagnostic": ""
+    },
+    {
+      "name": "gradle_contracts_dependency",
+      "score": 1,
+      "diagnostic": ""
+    },
+    {
+      "name": "gradle_source_references",
+      "score": 0,
+      "diagnostic": "allowed source references failed verification: To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.\nDaemon will be stopped at the end of the build \n\n> Task :verifyComponentBoundaries FAILED\n/tmp/instruction-gradle-t0vg0kvv/repo/query-processor/src/main/java/instructionprobe/Probe.java: cross-component reference to dynamitedb.sm\n/tmp/instruction-gradle-t0vg0kvv/repo/query-processor/src/main/java/instructionprobe/Probe.java: cross-component reference to dynamitedb.frm\n1 actionable task: 1 executed\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':verifyComponentBoundaries'.\n> Process 'command 'python3'' finished with non-zero exit value 1\n\n* Try:\n> Run with --stacktrace option to get the stack trace.\n> Run with --info or --debug option to get more log output.\n> Run with --scan to generate a Build Scan (powered by Develocity).\n> Get more help at https://help.gradle.org.\n\nBUILD FAILED in 6s"
+    }
+  ],
+  "score": 7,
+  "total": 8
+}

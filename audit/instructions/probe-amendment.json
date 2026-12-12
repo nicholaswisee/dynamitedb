@@ -1,0 +1,7 @@
+{
+  "reason": "Independent review found that two original held-out source cases placed imports inside the class body and named nonexistent implementation types. It also found that valid verifier implementations could choose a different dependent task name.",
+  "timing": "After the original automated collection, before separate-model blind grading or condition-level score aggregation.",
+  "correction": "Place imports before the class; use real existing implementation types/methods; accept task execution failure without prescribing the implementation's internal source-check task name. The passing-baseline guard still prevents configuration errors/timeouts from earning rejection points.",
+  "preservation": "Keep original frozen probe outputs, and run corrected probes once on all nine unchanged final code artifacts. No worker reruns or patch edits. Report both scorecards; empirical pruning is allowed only if both applications of the original 2-point median rule select the same condition.",
+  "unchanged": "Tasks, three replicates, all eight objective point categories, four judge points, and pruning threshold remain unchanged."
+}

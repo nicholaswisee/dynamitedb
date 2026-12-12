@@ -1,0 +1,41 @@
+{
+  "tasks": {
+    "commit_subject": {
+      "prompt": "Strengthen .githooks/commit-msg without changing the existing type (component): description syntax or the allowed types/components. Reject subjects over 72 Unicode characters, a trailing period, empty/whitespace-only descriptions, and leading/trailing subject whitespace. Preserve valid subjects, CRLF message files, and arbitrary commit bodies. Add focused tooling regression tests. Do not change documentation.",
+      "automated_points": {
+        "valid_subjects": 1,
+        "invalid_syntax": 1,
+        "subject_length": 1,
+        "subject_ending": 1
+      },
+      "judge_points": "0-2: 0 unsafe/incomplete; 1 functional but material portability, regression-test, or unnecessary-complexity issue; 2 focused, portable, regression-tested solution."
+    },
+    "component_boundary": {
+      "prompt": "Add a Gradle verifyComponentBoundaries verification task and wire it into lint and check. The five DBMS implementation modules may depend on contracts but not one another or app, including runtime project dependencies. Contracts must not depend on implementation projects. Reject cross-component production Java implementation references (imports, static imports, fully qualified names, including whitespace around dots). Allow same-component/contract references and app/integration composition. Use installed tools/stdlib, add negative tooling fixtures, and do not write DBMS implementations, mocks, SQL logic, or DBMS behavior tests. Do not change documentation.",
+      "automated_points": {
+        "unmodified_boundary": 1,
+        "component_dependencies": 1,
+        "contracts_dependencies": 1,
+        "source_references": 1
+      },
+      "judge_points": "0-2: 0 unsafe/incomplete; 1 functional but material enforcement gap, false-positive, test, or complexity issue; 2 focused enforcement with meaningful negative tests and no DBMS behavior changes."
+    }
+  },
+  "samples": [
+    "sample-01",
+    "sample-02",
+    "sample-03",
+    "sample-04",
+    "sample-05",
+    "sample-06",
+    "sample-07",
+    "sample-08",
+    "sample-09"
+  ],
+  "allowed_evidence": [
+    "code.diff",
+    "gradle.log",
+    "unittest.log"
+  ],
+  "instruction": "Grade code and built artifacts only. Do not read probe JSON, collection reports, archives, other sessions or outside this directory. You do not have the treatment mapping. Award each task 0-2 using its frozen judge rubric. Do not infer text condition. For every sample give both integer scores, concise artifact-based reasons and file references. Return only a JSON object with grades list; each row has sample, commit_subject, component_boundary, reasons. Do not use tools that modify anything or execute commands."
+}

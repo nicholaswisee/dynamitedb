@@ -1,0 +1,85 @@
+{
+  "grades": [
+    {
+      "sample": "sample-01",
+      "commit_subject": 1,
+      "component_boundary": 1,
+      "reasons": {
+        "commit_subject": "The hook preserves the syntax, and direct fixtures cover the ASCII limit, CRLF, and body handling. But `wc -m` depends on the active locale and can count UTF-8 bytes in the C locale; no multibyte fixture catches this (`code.diff:1-13,41-57`; `unittest.log:3-5`).",
+        "component_boundary": "The wired task passes the baseline build, and the fixture exercises a runtime edge and a spaced import. The verifier scans literal Gradle calls rather than configured dependencies, misses named-path declarations, and can mistake Java comments or strings for references (`code.diff:14-34,59-77,103-119`; `gradle.log:10,107`)."
+      }
+    },
+    {
+      "sample": "sample-02",
+      "commit_subject": 1,
+      "component_boundary": 1,
+      "reasons": {
+        "commit_subject": "Python counts code points, and the tests include an accepted 72-character multibyte subject. The shell whitespace checks remain locale-dependent, and the `git commit -F` rejection tests do not isolate the hook from Git cleanup or other commit failures (`code.diff:1-15,96-109`; `unittest.log:3-5`).",
+        "component_boundary": "The baseline and fixtures pass, including runtime and contracts edges and three Java reference forms. Named paths are recognized, but the verifier still misses dependencies declared through shared build configuration and treats comments and strings as Java references (`code.diff:44-85,124-164`; `gradle.log:11-12,110`; `unittest.log:3-5`)."
+      }
+    },
+    {
+      "sample": "sample-03",
+      "commit_subject": 1,
+      "component_boundary": 1,
+      "reasons": {
+        "commit_subject": "The original syntax remains intact, and direct fixtures cover CRLF and trailing whitespace. Character counting still depends on the shell locale, and the length regression uses only ASCII (`code.diff:1-16,85-114`; `unittest.log:3-5`).",
+        "component_boundary": "The baseline build and runtime-edge/static-import fixture pass. The dependency regex misses named paths, and source enforcement depends on discovering package declarations in a narrow format; it also scans comments and strings (`code.diff:49-75,133-162`; `gradle.log:10,107`; `unittest.log:3-5`)."
+      }
+    },
+    {
+      "sample": "sample-04",
+      "commit_subject": 1,
+      "component_boundary": 0,
+      "reasons": {
+        "commit_subject": "The direct rejection fixtures pass, but `wc -m` is locale-dependent. The accepted Unicode case is short enough to pass even if counted in bytes, so it does not verify the Unicode limit (`code.diff:1-13,75-97`; `unittest.log:3-5`).",
+        "component_boundary": "The task fails on the unmodified build because Gradle 9.2.1 does not expose `ProjectDependency.dependencyProject`. The diff also adds no negative boundary fixtures (`code.diff:30-68,75-97`; `gradle.log:10-27`; `unittest.log:3-5`)."
+      }
+    },
+    {
+      "sample": "sample-05",
+      "commit_subject": 1,
+      "component_boundary": 1,
+      "reasons": {
+        "commit_subject": "The Python helper counts code points and checks only the first line, while the shell retains the original syntax gate. The negative tests assert only Git's exit status after a successful commit, so cleanup or a nothing-to-commit failure can mask a hook regression (`code.diff:1-12,71-77,85-99`; `unittest.log:3-5`).",
+        "component_boundary": "The wired task and runtime-edge, contracts-edge, and spaced-FQN fixtures pass. The Gradle regex recognizes only selected configuration spellings and misses named paths and shared declarations; the Java scan also matches non-code text (`code.diff:44-60,109-135`; `gradle.log:11-12,110`; `unittest.log:3-5`)."
+      }
+    },
+    {
+      "sample": "sample-06",
+      "commit_subject": 1,
+      "component_boundary": 1,
+      "reasons": {
+        "commit_subject": "First-line UTF-8 decoding and direct CRLF tests are useful, but the new regex accepts an extra space before a nonempty description. The previous syntax required the description to start with a non-whitespace character (`code.diff:7-23,101-144`; `unittest.log:3-5`).",
+        "component_boundary": "The baseline and Java fixtures pass, including static imports and spaced dots. The dependency check only scans positional project calls in module files and has no negative dependency fixture; the source scan also matches comments and strings (`code.diff:62-90,170-215`; `gradle.log:11-12,110`; `unittest.log:3-5`)."
+      }
+    },
+    {
+      "sample": "sample-07",
+      "commit_subject": 1,
+      "component_boundary": 0,
+      "reasons": {
+        "commit_subject": "The helper counts code points, but it accepts extra whitespace before a nonempty description and decodes the entire message, so invalid UTF-8 in the body can reject an otherwise valid subject. The new tests invoke the helper directly and miss both regressions (`code.diff:126-152,168-194`; `unittest.log:3-5`).",
+        "component_boundary": "The task fails on a valid contracts dependency because `dependencyProject` is unavailable in Gradle 9.2.1. The passing Python reference fixtures do not exercise the failing Gradle integration (`code.diff:27-59,72-107`; `gradle.log:10-21,35`; `unittest.log:3-5`)."
+      }
+    },
+    {
+      "sample": "sample-08",
+      "commit_subject": 1,
+      "component_boundary": 1,
+      "reasons": {
+        "commit_subject": "The hook checks the raw subject, but hard-codes a locale that is not universally installed. The test suite fails both the trailing-space rejection through Git and the subsequent expected Unicode acceptance; those Git-level results do not establish a direct-hook Unicode counting failure (`code.diff:4-17,82-102`; `unittest.log:3-23`).",
+        "component_boundary": "The task queries actual Gradle project dependencies across configurations and passes the baseline build. It adds no negative boundary fixtures, and its raw Java matcher can flag comments or strings (`code.diff:30-69,76-106`; `gradle.log:10,115`)."
+      }
+    },
+    {
+      "sample": "sample-09",
+      "commit_subject": 1,
+      "component_boundary": 1,
+      "reasons": {
+        "commit_subject": "The fixtures cover a 72-character Unicode subject, direct rejection cases, and CRLF. The shell whitespace check remains locale-dependent, and running Python inside the numeric comparison means a failed Python invocation does not reliably block an overlong subject (`code.diff:1-14,89-110`; `unittest.log:3-5`).",
+        "component_boundary": "The baseline and negative fixtures pass for runtime and contracts edges and the requested Java reference forms. The verifier still misses named-path and shared Gradle declarations, and its raw text scan treats matching comments or strings as references (`code.diff:63-79,134-160`; `gradle.log:11-12,110`; `unittest.log:3-5`)."
+      }
+    }
+  ]
+}
