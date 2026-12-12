@@ -1,0 +1,6 @@
+{
+  "timing": "After invalid location-binding attempts; before replacement task trials or grading.",
+  "reason": "Native read/grep/patch tools in standalone sessions resolved relative paths against inherited PWD (the original checkout), not Python subprocess cwd. Shell sandbox rejected the wrong working directory with exit 90. Transcript audit found original-checkout outputs, including coordinator tooling absent from the baseline. These runs are contaminated and must never be scored or used for pruning.",
+  "change": "Set PWD explicitly to each trial checkout, verify native read/patch and shell binding in a separate disposable smoke repository, then freeze fresh single-commit task repositories and use new sessions. Preserve the invalid transcripts separately. No task/rubric/prune threshold change.",
+  "acceptance": "Every completed file-tool output must resolve inside its assigned checkout. Shell PWD must match. Abort any further location mismatch; no empirical decision from invalid trials."
+}
