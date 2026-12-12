@@ -58,8 +58,50 @@ tasks.register('lint') {
     dependsOn 'spotlessCheck'
     dependsOn subprojects.collect { it.tasks.named('compileJava') }
     dependsOn subprojects.collect { it.tasks.named('compileTestJava') }
+    dependsOn 'verifyComponentBoundaries'
 }
 
 tasks.named('check') {
     dependsOn 'spotlessCheck'
+    dependsOn 'verifyComponentBoundaries'
+    dependsOn 'repositoryToolingTest'
+}
+
+tasks.register('repositoryToolingTest', Exec) {
+    executable = providers.environmentVariable('PYTHON').getOrElse('python3')
+    args '-m', 'unittest', 'discover', '-s', 'scripts', '-p', 'test_*.py'
+}
+
+tasks.register('checkComponentSourceBoundaries', Exec) {
+    executable = providers.environmentVariable('PYTHON').getOrElse('python3')
+    args 'scripts/check_component_boundaries.py'
+}
+
+tasks.register('verifyComponentBoundaries') {
+    group = 'verification'
+    description = 'Ensures DBMS components depend only on contracts and do not reference other implementations.'
+    doLast {
+        def components = [
+                'contracts', 'query-processor', 'query-optimizer', 'storage-manager',
+                'concurrency-manager', 'recovery-manager'
+        ]
+        components.each { component ->
+            def project = project(":${component}")
+            ['compileClasspath', 'runtimeClasspath'].each { configurationName ->
+                def projectDependencies = project.configurations.getByName(configurationName)
+                        .incoming.resolutionResult.allComponents
+                        .findAll {
+                            it.id instanceof org.gradle.api.artifacts.component.ProjectComponentIdentifier &&
+                                    it.id.projectPath != project.path
+                        }
+                        .collect { it.id.projectPath } as Set
+                def allowed = component == 'contracts' ? [] : [':contracts']
+                def unexpected = projectDependencies - allowed as Set
+                if (!unexpected.isEmpty()) {
+                    throw new GradleException("${project.path} ${configurationName} has non-contract project dependencies: ${unexpected.sort()}")
+                }
+            }
+        }
+    }
+    dependsOn 'checkComponentSourceBoundaries'
 }
