@@ -104,6 +104,44 @@ class HookTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("<type> (<component>): <description>", result.stderr)
 
+    def test_subject_constraints_and_unicode_length(self):
+        invalid = [
+            "fix (qp): " + "é" * 63,  # 73 Unicode characters
+            "fix (qp): trailing period.",
+            "fix (qp): \t \t",
+            " fix (qp): leading space",
+            "fix (qp): trailing space ",
+            "fix (qp): trailing tab\t",
+            "fix (qp): trailing Unicode space\u2003",
+            "fix (qp): ",
+        ]
+        for subject in invalid:
+            with self.subTest(subject=subject):
+                message = self.repo / "message.txt"
+                message.write_text(subject + "\n", encoding="utf-8")
+                result = subprocess.run(
+                    [str(ROOT / ".githooks/commit-msg"), str(message)], capture_output=True,
+                )
+                self.assertNotEqual(result.returncode, 0)
+
+    def test_valid_72_character_subject_crlf_and_arbitrary_body(self):
+        subject = "fix (qp): " + "é" * 62
+        self.assertEqual(len(subject), 72)
+        message = self.repo / "message.txt"
+        message.write_bytes((subject + "\r\n\r\n  arbitrary body\r\n").encode())
+        result = self.git("commit", "--quiet", "--file", str(message), check=False)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_subject_only_is_decoded_and_utf8_does_not_depend_on_locale(self):
+        message = self.repo / "message.txt"
+        for body in [b"fix (repo): caf\xc3\xa9\r\n\r\nbody\xff\r\n", b"fix (repo): \xff\n"]:
+            message.write_bytes(body)
+            result = subprocess.run(
+                [str(ROOT / ".githooks/commit-msg"), str(message)],
+                cwd=self.repo, capture_output=True, env={**os.environ, "LC_ALL": "C"},
+            )
+            self.assertEqual(0 if b"caf" in body else 1, result.returncode, result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
