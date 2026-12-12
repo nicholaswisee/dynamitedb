@@ -19,6 +19,8 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / "audit/instructions/preregistered.json"
 EXCLUDED = {".git", ".gradle", "build", "data", ".idea", "__pycache__"}
+TEXT_SUFFIXES = {".md", ".mdc", ".txt", ".rst", ".mmd"}
+RULE_NAMES = {".cursorrules", ".windsurfrules", ".clinerules"}
 
 
 def command(args, cwd=ROOT, **kwargs):
@@ -34,9 +36,7 @@ def text_paths(root):
         directories[:] = sorted(d for d in directories if d not in EXCLUDED)
         for name in sorted(files):
             path = Path(directory) / name
-            if path.suffix.lower() in {".md", ".mdc", ".txt", ".rst", ".mmd"} or name in {
-                ".cursorrules", ".windsurfrules", ".clinerules"
-            }:
+            if path.suffix.lower() in TEXT_SUFFIXES or name in RULE_NAMES:
                 yield path.relative_to(root).as_posix()
 
 
@@ -67,13 +67,29 @@ def nontext_tree(repo, text):
     ))
 
 
+def baseline_text(root, baseline):
+    paths = command(["git", "ls-tree", "-r", "--name-only", "-z", baseline], root).decode().split("\0")
+    return {
+        path: command(["git", "show", f"{baseline}:{path}"], root)
+        for path in paths
+        if path and (Path(path).suffix.lower() in TEXT_SUFFIXES or Path(path).name in RULE_NAMES)
+    }
+
+
 def prepare(out):
     plan = json.loads(PLAN.read_text())
     if (out / "manifest.json").exists():
         raise SystemExit("Refusing to overwrite a frozen experiment")
     out.mkdir(parents=True, exist_ok=True)
-    listing = inventory()
+    listing = [item for item in inventory() if item["ignored"]]
     text = {item["path"]: (ROOT / item["path"]).read_bytes() for item in listing}
+    for path, data in baseline_text(ROOT, plan["baseline"]).items():
+        text[path] = data
+        listing.append({
+            "path": path, "bytes": len(data), "lines": len(data.splitlines()),
+            "sha256": digest(data), "tracked": True, "ignored": False,
+        })
+    listing.sort(key=lambda item: item["path"])
     # The baseline, not the coordinator's evolving code, is used in every trial.
     archive = out / "baseline.tar"
     archive.write_bytes(command(["git", "archive", plan["baseline"]]))
