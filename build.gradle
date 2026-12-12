@@ -59,17 +59,24 @@ tasks.register('lint') {
     dependsOn subprojects.collect { it.tasks.named('compileJava') }
     dependsOn subprojects.collect { it.tasks.named('compileTestJava') }
     dependsOn 'verifyComponentBoundaries'
+    dependsOn 'verifyRepositoryMetadata'
 }
 
 tasks.named('check') {
     dependsOn 'spotlessCheck'
     dependsOn 'verifyComponentBoundaries'
+    dependsOn 'verifyRepositoryMetadata'
     dependsOn 'repositoryToolingTest'
 }
 
 tasks.register('repositoryToolingTest', Exec) {
     executable = providers.environmentVariable('PYTHON').getOrElse('python3')
     args '-m', 'unittest', 'discover', '-s', 'scripts', '-p', 'test_*.py'
+}
+
+tasks.register('verifyRepositoryMetadata', Exec) {
+    executable = providers.environmentVariable('PYTHON').getOrElse('python3')
+    args 'scripts/check_repository_metadata.py'
 }
 
 tasks.register('checkComponentSourceBoundaries', Exec) {

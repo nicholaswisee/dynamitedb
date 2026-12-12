@@ -18,9 +18,27 @@ IMPLEMENTATION_REFERENCE = re.compile(
     r"\bdynamitedb\s*\.\s*(qp|qo|sm|ccm|frm|app)\s*\."
 )
 NON_CODE = re.compile(
-    r'/\*.*?\*/|//[^\n]*|"""(?:\\.|(?!""").)*"""|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'',
+    r'/\*.*?\*/|//[^\r\n]*|"""(?:\\.|(?!""").)*"""|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'',
     re.DOTALL,
 )
+UNICODE_ESCAPE = re.compile(r"\\u+([0-9a-fA-F]{4})")
+
+
+def translate_unicode_escapes(source):
+    # Java translates eligible escapes before recognizing comments and tokens.
+    result, index, backslashes, escaped = [], 0, 0, False
+    while index < len(source):
+        char = source[index]
+        match = UNICODE_ESCAPE.match(source, index) if char == "\\" and (escaped or backslashes % 2 == 0) else None
+        if match:
+            char = chr(int(match.group(1), 16))
+            index = match.end()
+        else:
+            index += 1
+        result.append(char)
+        backslashes = backslashes + 1 if char == "\\" else 0
+        escaped = match is not None
+    return "".join(result)
 
 
 def violations(root):
@@ -30,7 +48,7 @@ def violations(root):
         if not source_root.exists():
             continue
         for source in source_root.rglob("*.java"):
-            code = NON_CODE.sub(" ", source.read_text(encoding="utf-8"))
+            code = NON_CODE.sub(" ", translate_unicode_escapes(source.read_text(encoding="utf-8")))
             for match in IMPLEMENTATION_REFERENCE.finditer(code):
                 package = match.group(1)
                 if package != own_package:

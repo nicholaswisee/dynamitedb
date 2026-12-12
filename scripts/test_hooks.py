@@ -120,7 +120,7 @@ class HookTests(unittest.TestCase):
                 message = self.repo / "message.txt"
                 message.write_text(subject + "\n", encoding="utf-8")
                 result = subprocess.run(
-                    [str(ROOT / ".githooks/commit-msg"), str(message)], capture_output=True,
+                    ["sh", (ROOT / ".githooks/commit-msg").as_posix(), message.as_posix()], capture_output=True,
                 )
                 self.assertNotEqual(result.returncode, 0)
 
@@ -137,7 +137,7 @@ class HookTests(unittest.TestCase):
         for body in [b"fix (repo): caf\xc3\xa9\r\n\r\nbody\xff\r\n", b"fix (repo): \xff\n"]:
             message.write_bytes(body)
             result = subprocess.run(
-                [str(ROOT / ".githooks/commit-msg"), str(message)],
+                ["sh", (ROOT / ".githooks/commit-msg").as_posix(), message.as_posix()],
                 cwd=self.repo, capture_output=True, env={**os.environ, "LC_ALL": "C"},
             )
             self.assertEqual(0 if b"caf" in body else 1, result.returncode, result.stderr)

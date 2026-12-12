@@ -4,10 +4,32 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from check_component_boundaries import violations
+from check_component_boundaries import translate_unicode_escapes, violations
 
 
 class ComponentBoundaryTests(unittest.TestCase):
+    def test_java_unicode_escape_eligibility_and_non_recursive_translation(self):
+        for source, expected in [
+            (r"\u0061", "a"), (r"\uuuu0061", "a"),
+            (r"\\u0061", r"\\u0061"), (r"\\\u0061", "\\\\a"),
+            (r"\u005c\u0061", "\\a"), (r"\u005cu0061", r"\u0061"),
+        ]:
+            self.assertEqual(expected, translate_unicode_escapes(source))
+
+    def test_unicode_packages_and_comment_line_endings_cannot_hide_references(self):
+        self.write("query-processor", "Escaped.java", r"import dynamitedb.\u0073m.Example;")
+        self.write("contracts", "Comment.java", r"// comment\u000a import dynamitedb.frm.Example;")
+        self.assertEqual(2, len(violations(self.root)))
+
+    def test_raw_and_escaped_cr_end_line_comments_like_lf(self):
+        for ending in ("\r", "\n", "\r\n", r"\u000d", r"\u000a"):
+            self.write("query-processor", "Ending.java", "// comment" + ending + "import dynamitedb.sm.Example;")
+            self.assertEqual(1, len(violations(self.root)), repr(ending))
+
+    def test_ineligible_escaped_line_ending_does_not_end_a_comment(self):
+        self.write("query-processor", "Comment.java", r"// \\u000a dynamitedb.sm.Example")
+        self.assertEqual([], violations(self.root))
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="repository-rules-")
         self.addCleanup(self.temp.cleanup)
